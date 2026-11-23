@@ -4,12 +4,11 @@ import gsap from "gsap";
 interface WelcomeProps {
   animate: boolean;
   onStart: () => void;
-  onReplayIntro: (() => void) | null;
 }
 
 const TAGLINE = ["Think", "critically.", "Audit", "confidently.", "Collaborate", "with", "AI."];
 
-export function Welcome({ animate, onStart, onReplayIntro }: WelcomeProps) {
+export function Welcome({ animate, onStart }: WelcomeProps) {
   const rootRef = useRef<HTMLElement>(null);
 
   // Scene 2 of the intro composition: the title lands, then the page settles in.
@@ -85,11 +84,6 @@ export function Welcome({ animate, onStart, onReplayIntro }: WelcomeProps) {
           <button className="btn btn--ink" onClick={onStart}>
             Start Code Audit
           </button>
-          {onReplayIntro && (
-            <button className="btn btn--text" onClick={onReplayIntro}>
-              Replay intro
-            </button>
-          )}
         </div>
       </div>
     </section>

@@ -106,19 +106,21 @@ function App() {
         <div className="app-header__brand">
           CodeAudit <span>Lab</span>
         </div>
-        <FacilitatorPanel answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
+        <div className="header-actions">
+          {session.step === "welcome" && !reducedMotion && (
+            <button type="button" className="header-pill" onClick={() => setShowIntro(true)} aria-label="Replay intro">
+              <span aria-hidden="true">↻</span>
+              <span className="header-pill-text">Replay intro</span>
+            </button>
+          )}
+          <FacilitatorPanel answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
+        </div>
       </header>
 
       <main className={`app-main app-main--${session.step}`}>
         <StepProgress current={session.step} />
 
-        {session.step === "welcome" && (
-          <Welcome
-            animate={!reducedMotion}
-            onStart={handleStart}
-            onReplayIntro={reducedMotion ? null : () => setShowIntro(true)}
-          />
-        )}
+        {session.step === "welcome" && <Welcome animate={!reducedMotion} onStart={handleStart} />}
 
         {session.step === "audit" && (
           <CodeAudit

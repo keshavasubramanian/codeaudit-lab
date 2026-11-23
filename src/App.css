@@ -228,11 +228,16 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 
 /* ============ Facilitator panel ============ */
 
+.header-actions { display: flex; align-items: center; gap: 0.5rem; }
 .facilitator { position: relative; }
+.header-pill { display: inline-flex; align-items: center; gap: 0.45rem; }
+.header-pill span[aria-hidden] { font: 400 0.95rem/1 var(--sans); letter-spacing: 0; }
+.header-pill,
 .facilitator__toggle {
   background: none; border: 1px solid var(--hairline-strong); border-radius: 999px; cursor: pointer;
   font: 400 0.7rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); padding: 0.6rem 0.9rem;
 }
+.header-pill:hover,
 .facilitator__toggle:hover { border-color: var(--ink); }
 .facilitator__panel {
   position: absolute; right: 0; top: calc(100% + 0.6rem); width: min(440px, calc(100vw - 2rem));
@@ -304,7 +309,8 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
   .scenario-facts .fact-num { font-size: 1.7rem; }
   .actions .btn--ink { flex: 1 1 100%; }
   .printout-body { font-size: 0.78rem; }
-  .facilitator__toggle { padding: 0.5rem 0.7rem; }
+  .facilitator__toggle, .header-pill { padding: 0.5rem 0.7rem; }
+  .header-pill-text { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
