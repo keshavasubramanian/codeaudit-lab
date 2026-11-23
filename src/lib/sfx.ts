@@ -3,7 +3,8 @@
 
 type Ctx = BaseAudioContext;
 
-const PREF_KEY = "codeaudit-lab-sound";
+// v2: v1 could be saved as "off" by a bug where tapping "Tap for sound" switched sound off.
+const PREF_KEY = "codeaudit-lab-sound-v2";
 
 export function soundPref(): boolean {
   try {
@@ -48,7 +49,7 @@ export function tick(c: Ctx, out: AudioNode, t: number) {
   const g = c.createGain();
   g.gain.value = 0; // a gain node starts at 1 until its first event; this stops a one-sample click
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.02, t + 0.002);
+  g.gain.linearRampToValueAtTime(0.12, t + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
   src.connect(hp).connect(g).connect(out);
   src.start(t);
@@ -71,8 +72,8 @@ export function scratch(c: Ctx, out: AudioNode, t: number, dur: number, hz = 260
   const g = c.createGain();
   g.gain.value = 0;
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.16, t + Math.min(0.05, dur / 3));
-  g.gain.setValueAtTime(0.16, t + dur * 0.7);
+  g.gain.linearRampToValueAtTime(0.4, t + Math.min(0.05, dur / 3));
+  g.gain.setValueAtTime(0.4, t + dur * 0.7);
   g.gain.linearRampToValueAtTime(0, t + dur);
   src.connect(bp).connect(g).connect(out);
   src.start(t);
@@ -88,7 +89,7 @@ export function whoosh(c: Ctx, out: AudioNode, t: number) {
   const g = c.createGain();
   g.gain.value = 0;
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(0.2, t + 0.08);
+  g.gain.linearRampToValueAtTime(0.6, t + 0.08);
   g.gain.linearRampToValueAtTime(0, t + 0.28);
   src.connect(lp).connect(g).connect(out);
   src.start(t);
@@ -96,7 +97,7 @@ export function whoosh(c: Ctx, out: AudioNode, t: number) {
 }
 
 export function chime(c: Ctx, out: AudioNode, t: number) {
-  for (const [hz, peak] of [[523.25, 0.1], [783.99, 0.07]] as const) {
+  for (const [hz, peak] of [[523.25, 0.28], [783.99, 0.2]] as const) {
     const osc = c.createOscillator();
     osc.type = "sine";
     osc.frequency.value = hz;
@@ -122,8 +123,15 @@ export function getContext(): AudioContext | null {
   if (!Ctor) return null;
   ctx = new Ctor();
   master = ctx.createGain();
-  master.gain.value = 0.8;
-  master.connect(ctx.destination);
+  master.gain.value = 1;
+  // Safety limiter so overlapping sounds can never clip.
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -6;
+  limiter.knee.value = 0;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.1;
+  master.connect(limiter).connect(ctx.destination);
   return ctx;
 }
 

@@ -60,11 +60,23 @@ export function Intro({ onDone }: { onDone: () => void }) {
     return () => c.removeEventListener("statechange", onChange);
   }, []);
 
+  function unlockAudio() {
+    const c = sfx.getContext();
+    if (!c || c.state === "running") return;
+    c.resume().then(() => sfx.play((ac, out, t) => sfx.scratch(ac, out, t, 0.25))).catch(() => {});
+  }
+
+  // Any click in the intro counts as the interaction browsers require before they allow audio.
   function toggleSound() {
+    const c = sfx.getContext();
+    if (soundOn && c && c.state !== "running") {
+      unlockAudio(); // "Tap for sound": turn it on, don't switch it off
+      return;
+    }
     const next = !soundOn;
     setSoundOn(next);
     sfx.setSoundPref(next);
-    if (next) sfx.getContext()?.resume().catch(() => {});
+    if (next) unlockAudio();
   }
 
   const soundLabel = !soundOn
@@ -141,7 +153,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     : `scale(${s})`;
 
   return (
-    <div ref={rootRef} className="intro">
+    <div ref={rootRef} className="intro" onPointerDown={(e) => soundOn && !(e.target as Element).closest(".intro-btn") && unlockAudio()}>
       <div className="intro-controls">
         <button type="button" className="intro-btn" onClick={toggleSound} aria-pressed={soundOn}>
           <span aria-hidden="true">{soundOn ? "♪" : "×"}</span> {soundLabel}
