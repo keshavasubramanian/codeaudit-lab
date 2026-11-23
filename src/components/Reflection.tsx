@@ -3,10 +3,11 @@ import type { ReflectionAnswers } from "../types";
 interface ReflectionProps {
   reflection: ReflectionAnswers;
   onChange: (field: keyof ReflectionAnswers, value: string | number) => void;
+  onBack: () => void;
   onSubmit: () => void;
 }
 
-export function Reflection({ reflection, onChange, onSubmit }: ReflectionProps) {
+export function Reflection({ reflection, onChange, onBack, onSubmit }: ReflectionProps) {
   return (
     <section className="card reflection">
       <h1>Reflection</h1>
@@ -69,9 +70,14 @@ export function Reflection({ reflection, onChange, onSubmit }: ReflectionProps) 
         />
       </label>
 
-      <button className="btn btn--primary" onClick={onSubmit}>
-        Finish Session
-      </button>
+      <div className="review__actions">
+        <button className="btn btn--ghost" onClick={onBack}>
+          ← Back to Guided Review
+        </button>
+        <button className="btn btn--primary" onClick={onSubmit}>
+          Finish Session
+        </button>
+      </div>
     </section>
   );
 }

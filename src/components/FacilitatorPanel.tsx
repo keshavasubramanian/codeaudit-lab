@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ANSWER_KEY } from "../data/challenge";
 import { FEEDBACK_COLLECTION_NOTE, GROUND_RULES, SCHEDULE, SOCRATIC_QUESTIONS } from "../data/facilitator";
 
-export function FacilitatorPanel() {
+export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boolean }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -42,13 +42,21 @@ export function FacilitatorPanel() {
           </ul>
 
           <h2>Answer key</h2>
-          {ANSWER_KEY.map((issue) => (
-            <details key={issue.id}>
-              <summary>{issue.title}</summary>
-              <p>{issue.explanation}</p>
-              <pre className="code-block code-block--small">{issue.fix}</pre>
-            </details>
-          ))}
+          {answerKeyUnlocked ? (
+            ANSWER_KEY.map((issue) => (
+              <details key={issue.id}>
+                <summary>{issue.title}</summary>
+                <p>{issue.explanation}</p>
+                <pre className="code-block code-block--small">{issue.fix}</pre>
+              </details>
+            ))
+          ) : (
+            <p className="facilitator__locked">
+              Hidden until the current participant reaches Guided Review, so a glance at this
+              panel can't spoil the audit. Titles and fixes will appear here automatically once
+              they get there.
+            </p>
+          )}
 
           <h2>Collecting feedback</h2>
           <p>{FEEDBACK_COLLECTION_NOTE}</p>

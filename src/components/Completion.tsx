@@ -33,9 +33,9 @@ export function Completion({
   onReset: () => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const summary = buildSummary(session);
 
   async function handleCopy() {
-    const summary = buildSummary(session);
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
@@ -58,11 +58,20 @@ export function Completion({
       <div className="completion__privacy">
         <h2>Your privacy</h2>
         <ul>
-          <li>No accounts or participant names were collected.</li>
-          <li>No analytics and no remote data collection — everything ran locally.</li>
-          <li>Your responses exist only in this browser's storage, nowhere else.</li>
-          <li>Nothing has been automatically submitted to the project creator.</li>
+          <li>No accounts or participant names were asked for.</li>
+          <li>No analytics code runs on this page.</li>
+          <li>Your responses are saved in this browser's local storage, not on a server.</li>
+          <li>Nothing here is automatically sent to the project creator or anyone else.</li>
         </ul>
+      </div>
+
+      <div className="completion__summary">
+        <h2>Feedback summary</h2>
+        <p className="hint-text">
+          Select the text below, or use the copy button — either way, you can see exactly what
+          would be shared.
+        </p>
+        <textarea className="summary-preview" readOnly rows={10} value={summary} onFocus={(e) => e.target.select()} />
       </div>
 
       <div className="completion__actions">

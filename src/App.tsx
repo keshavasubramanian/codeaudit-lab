@@ -45,6 +45,14 @@ function App() {
     updateSession({ step: "reflection" });
   }
 
+  function handleBackToAudit() {
+    updateSession({ step: "audit" });
+  }
+
+  function handleBackToReview() {
+    updateSession({ step: "review" });
+  }
+
   function handleReflectionChange(field: keyof ReflectionAnswers, value: string | number) {
     updateSession({ reflection: { ...session.reflection, [field]: value } });
   }
@@ -57,7 +65,7 @@ function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header__brand">CodeAudit Lab</div>
-        <FacilitatorPanel />
+        <FacilitatorPanel answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
       </header>
 
       <main className="app-main">
@@ -77,12 +85,19 @@ function App() {
           />
         )}
 
-        {session.step === "review" && <GuidedReview onContinue={handleReviewContinue} />}
+        {session.step === "review" && (
+          <GuidedReview
+            issueEntries={session.issueEntries}
+            onBack={handleBackToAudit}
+            onContinue={handleReviewContinue}
+          />
+        )}
 
         {session.step === "reflection" && (
           <Reflection
             reflection={session.reflection}
             onChange={handleReflectionChange}
+            onBack={handleBackToReview}
             onSubmit={handleReflectionSubmit}
           />
         )}

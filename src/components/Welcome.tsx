@@ -19,6 +19,12 @@ export function Welcome({ onStart }: { onStart: () => void }) {
         carefully, not getting a "right answer" on the first try.
       </p>
 
+      <p className="welcome__storage-note">
+        Your answers are saved only in this browser (via local storage) as you go, so you can
+        refresh without losing progress. On a shared computer, use "Reset session" on the last
+        screen when you're done to clear them.
+      </p>
+
       <button className="btn btn--primary" onClick={onStart}>
         Start Code Audit
       </button>
