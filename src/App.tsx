@@ -11,32 +11,13 @@ import { useSessionState } from "./hooks/useSessionState";
 import type { IssueEntry, ReflectionAnswers } from "./types";
 import "./App.css";
 
-const INTRO_SEEN_KEY = "codeaudit-lab-intro-seen";
-
-function hasSeenIntro(): boolean {
-  try {
-    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function markIntroSeen() {
-  try {
-    window.localStorage.setItem(INTRO_SEEN_KEY, "1");
-  } catch {
-    // Storage unavailable: the intro will simply play again next visit.
-  }
-}
-
 const reducedMotion =
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
-  const [showIntro, setShowIntro] = useState(
-    () => session.step === "welcome" && !reducedMotion && !hasSeenIntro(),
-  );
+  // The intro opens every page load, whatever step a saved session is on; it is skippable.
+  const [showIntro, setShowIntro] = useState(!reducedMotion);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -92,7 +73,6 @@ function App() {
   }
 
   function handleIntroDone() {
-    markIntroSeen();
     setShowIntro(false);
   }
 
