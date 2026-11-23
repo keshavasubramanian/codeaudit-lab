@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { CodeAudit } from "./components/CodeAudit";
 import { Completion } from "./components/Completion";
 import { FacilitatorPanel } from "./components/FacilitatorPanel";
 import { GuidedReview } from "./components/GuidedReview";
+import { Intro } from "./components/Intro";
 import { Reflection } from "./components/Reflection";
 import { StepProgress } from "./components/StepProgress";
 import { Welcome } from "./components/Welcome";
@@ -9,8 +11,36 @@ import { useSessionState } from "./hooks/useSessionState";
 import type { IssueEntry, ReflectionAnswers } from "./types";
 import "./App.css";
 
+const INTRO_SEEN_KEY = "codeaudit-lab-intro-seen";
+
+function hasSeenIntro(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+  } catch {
+    // Storage unavailable: the intro will simply play again next visit.
+  }
+}
+
+const reducedMotion =
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
+  const [showIntro, setShowIntro] = useState(
+    () => session.step === "welcome" && !reducedMotion && !hasSeenIntro(),
+  );
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [session.step]);
 
   function handleStart() {
     updateSession({ step: "audit", startedAt: new Date().toISOString() });
@@ -61,17 +91,34 @@ function App() {
     updateSession({ step: "completion", completedAt: new Date().toISOString() });
   }
 
+  function handleIntroDone() {
+    markIntroSeen();
+    setShowIntro(false);
+  }
+
+  if (showIntro) {
+    return <Intro onDone={handleIntroDone} />;
+  }
+
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="app-header__brand">CodeAudit Lab</div>
+        <div className="app-header__brand">
+          CodeAudit <span>Lab</span>
+        </div>
         <FacilitatorPanel answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
       </header>
 
-      <main className="app-main">
+      <main className={`app-main app-main--${session.step}`}>
         <StepProgress current={session.step} />
 
-        {session.step === "welcome" && <Welcome onStart={handleStart} />}
+        {session.step === "welcome" && (
+          <Welcome
+            animate={!reducedMotion}
+            onStart={handleStart}
+            onReplayIntro={reducedMotion ? null : () => setShowIntro(true)}
+          />
+        )}
 
         {session.step === "audit" && (
           <CodeAudit

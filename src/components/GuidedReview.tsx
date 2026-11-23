@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { ANSWER_KEY, CODE_LINES, CORRECTED_CODE } from "../data/challenge";
+import { diffLines } from "../lib/diff";
 import type { IssueEntry } from "../types";
 
 interface GuidedReviewProps {
@@ -7,71 +9,97 @@ interface GuidedReviewProps {
   onContinue: () => void;
 }
 
-export function GuidedReview({ issueEntries, onBack, onContinue }: GuidedReviewProps) {
-  const loggedFindings = issueEntries.filter(
-    (entry) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim()
+const SIGN = { del: "−", add: "+", same: " " } as const;
+
+function MiniDiff({ removed, added }: { removed: string; added: string }) {
+  const lines = diffLines(removed.split("\n"), added.split("\n"));
+  return (
+    <div className="diff diff--mini">
+      {lines.map((line, i) => (
+        <div key={i} className={`diff-line is-${line.kind}`}>
+          <span className="diff-sign">{SIGN[line.kind]}</span>
+          <code>{line.text || " "}</code>
+        </div>
+      ))}
+    </div>
   );
+}
+
+export function GuidedReview({ issueEntries, onBack, onContinue }: GuidedReviewProps) {
+  const loggedFindings = issueEntries
+    .map((entry, i) => ({ entry, n: i + 1 }))
+    .filter(({ entry }) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim());
+  const fullDiff = useMemo(() => diffLines(CODE_LINES, CORRECTED_CODE.split("\n")), []);
 
   return (
-    <section className="card review">
-      <h1>Guided Review</h1>
-      <p className="hint-text">
-        Here are the three intentional issues in the original code. This is educational feedback
-        meant to help you build a mental checklist for auditing AI-generated code — it is not a
-        scientific measurement of your ability.
-      </p>
+    <section className="review">
+      <header className="page-head">
+        <p className="kicker">✱ Step 3 of 4 · about 8 minutes</p>
+        <h1>What the red pen found.</h1>
+        <p className="lead">
+          The draft has three intentional issues. Compare them with your notes — this is feedback
+          for building a review habit, not a measurement of your ability.
+        </p>
+      </header>
 
-      {loggedFindings.length > 0 && (
-        <div className="review__your-findings">
-          <h2>Your findings</h2>
-          <p className="hint-text">What you logged during the audit, for comparison below.</p>
-          {loggedFindings.map((entry, i) => (
-            <div className="your-finding" key={i}>
-              <p>
-                <strong>Problem:</strong> {entry.problem || "—"}
+      <div className="review-grid">
+        <aside className="sheet your-notes">
+          <p className="kicker">✱ Your notes</p>
+          {loggedFindings.length === 0 ? (
+            <p className="muted">You didn't log any notes.</p>
+          ) : (
+            loggedFindings.map(({ entry, n }) => (
+              <div className="your-note" key={n}>
+                <p className="your-note-num">Issue {n}</p>
+                {entry.problem && <p><strong>Problem.</strong> {entry.problem}</p>}
+                {entry.explanation && <p><strong>Why.</strong> {entry.explanation}</p>}
+                {entry.fix && <p><strong>Fix.</strong> {entry.fix}</p>}
+              </div>
+            ))
+          )}
+        </aside>
+
+        <div className="answers">
+          {ANSWER_KEY.map((issue, i) => (
+            <article className="sheet answer" key={issue.id}>
+              <p className="answer-num">{String(i + 1).padStart(2, "0")}</p>
+              <h2>{issue.title.replace(/^Issue \d+ — /, "")}</h2>
+              <p>{issue.explanation}</p>
+              <MiniDiff removed={issue.affectedCode} added={issue.fixCode} />
+              <p className="answer-fix">
+                <span className="kicker kicker--plain">Fix</span> {issue.fix}
               </p>
-              <p>
-                <strong>Explanation:</strong> {entry.explanation || "—"}
-              </p>
-              <p>
-                <strong>Fix:</strong> {entry.fix || "—"}
-              </p>
-            </div>
+            </article>
           ))}
-        </div>
-      )}
-
-      {ANSWER_KEY.map((issue) => (
-        <article className="answer-card" key={issue.id}>
-          <h2>{issue.title}</h2>
-          <p className="answer-card__label">Affected code</p>
-          <pre className="code-block code-block--small">{issue.affectedCode}</pre>
-          <p className="answer-card__label">Why it's a problem</p>
-          <p>{issue.explanation}</p>
-          <p className="answer-card__label">Fix</p>
-          <pre className="code-block code-block--small">{issue.fix}</pre>
-        </article>
-      ))}
-
-      <div className="review__comparison">
-        <h2>Before / After</h2>
-        <div className="comparison-grid">
-          <div>
-            <h3>Before (original)</h3>
-            <pre className="code-block code-block--small">{CODE_LINES.join("\n")}</pre>
-          </div>
-          <div>
-            <h3>After (corrected)</h3>
-            <pre className="code-block code-block--small">{CORRECTED_CODE}</pre>
-          </div>
         </div>
       </div>
 
-      <div className="review__actions">
-        <button className="btn btn--ghost" onClick={onBack}>
+      <section className="sheet full-diff">
+        <div className="printout-head">
+          <span className="kicker kicker--plain">✱ Before → after</span>
+          <span className="kicker kicker--plain">allocate_event_spots.py</span>
+        </div>
+        <div className="diff" role="table" aria-label="Line diff of the original and corrected function">
+          {fullDiff.map((line, i) => (
+            <div key={i} role="row" className={`diff-line is-${line.kind}`}>
+              <span role="cell" className="diff-no">{line.kind === "add" ? "" : line.oldNo}</span>
+              <span role="cell" className="diff-no">{line.kind === "del" ? "" : line.newNo}</span>
+              <span role="cell" className="diff-sign">{SIGN[line.kind]}</span>
+              <code role="cell">{line.text || " "}</code>
+            </div>
+          ))}
+        </div>
+        <p className="printout-foot">
+          <span className="legend legend--del">−</span> removed from the AI draft
+          <span className="legend legend--add">+</span> added in the corrected version
+        </p>
+      </section>
+
+      <div className="actions">
+        <button className="btn btn--text" onClick={onBack}>
           ← Back to your findings
         </button>
-        <button className="btn btn--primary" onClick={onContinue}>
+        <button className="btn btn--ink" onClick={onContinue}>
           Continue to Reflection
         </button>
       </div>

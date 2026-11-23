@@ -22,6 +22,16 @@ affiliated with or endorsed by ASU.
 - All progress persisted to `localStorage` only; no accounts, no analytics, no network calls
 - Python reference implementations (flawed + fixed) with an automated `pytest` suite
 
+**Implemented in the redesign (branch `redesign`):**
+- "Red-pen editorial" visual design: warm paper, EB Garamond / Inter / JetBrains Mono (self-hosted in `public/fonts`, SIL OFL), one red-pen accent, light and dark variants
+- Opening motion graphic: the flawed function types in and a red pen marks the three issues, then the title lands. Plays once per browser, has a "Skip intro" button, can be replayed from Welcome, and never plays with the OS "reduce motion" setting on. Phones get a shorter, cropped version.
+- The intro was designed as a HyperFrames composition in `videos/codeaudit-intro/` (passes `hyperframes check` with no errors) and ported to `src/components/Intro.tsx` with the same timeline
+- Two-column audit (code stays in view while you write notes), flagged lines get a wavy red underline, real line-by-line red/green diff in the Guided Review
+
+**Not implemented / not done yet:**
+- No MP4 of the intro has been rendered (the composition can be rendered with `npx hyperframes render`, see below)
+- Reduced-motion behavior was not tested in a browser (code path only)
+
 **Not implemented (explicitly out of scope for Version One):**
 - No backend, authentication, or database
 - No live AI API integration — the "AI-assisted" framing is fictional scenario text only
@@ -80,6 +90,19 @@ python3 -m pytest tests/ -v
 No usage data, participant responses, or evaluation metrics have been collected
 or fabricated — this README only reports what was run during development, not
 results from real students.
+
+## The intro motion graphic (HyperFrames source)
+
+`videos/codeaudit-intro/index.html` is the 8.5 s, 1920×1080 source composition. To preview or
+render it (needs Node 22+, FFmpeg, Chrome):
+
+```bash
+cd videos/codeaudit-intro
+node ../../.claude/skills/hyperframes/scripts/plugin-cli.mjs preview
+node ../../.claude/skills/hyperframes/scripts/plugin-cli.mjs render --quality delivery -o renders/intro.mp4
+```
+
+Set `HYPERFRAMES_NO_TELEMETRY=1` to turn off the CLI's usage telemetry.
 
 ## Deploying (not yet done)
 

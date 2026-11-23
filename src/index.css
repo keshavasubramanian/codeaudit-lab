@@ -1,87 +1,62 @@
+@font-face { font-family: "EB Garamond"; src: url("/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "EB Garamond"; src: url("/fonts/EBGaramond-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
 :root {
-  --text: #4b4652;
-  --text-h: #08060d;
-  --bg: #f8f7fa;
-  --surface: #ffffff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --code-flagged-bg: #fff3cd;
-  --accent: #6d28d9;
-  --accent-contrast: #ffffff;
-  --accent-bg: rgba(109, 40, 217, 0.08);
-  --accent-border: rgba(109, 40, 217, 0.4);
-  --warning: #b45309;
-  --shadow: rgba(0, 0, 0, 0.06) 0 10px 15px -3px, rgba(0, 0, 0, 0.04) 0 4px 6px -2px;
+  --desk: #efe8da;
+  --sheet: #fbf8f1;
+  --tile: #f4eee2;
+  --ink: #1b1a17;
+  --ink-muted: #6b655a;
+  --ink-faint: #c9c1b2;
+  --hairline: rgba(27, 26, 23, 0.12);
+  --hairline-strong: rgba(27, 26, 23, 0.22);
+  --pen: #b83227;
+  --pen-wash: rgba(184, 50, 39, 0.08);
+  --fix: #2f6b4f;
+  --fix-wash: rgba(47, 107, 79, 0.1);
+  --shadow: 0 1px 3px rgba(27, 26, 23, 0.08), 0 4px 16px rgba(27, 26, 23, 0.04);
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --serif: "EB Garamond", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 
-  font: 16px/1.5 var(--sans);
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font: 400 16px/1.6 var(--sans);
+  color: var(--ink);
+  background: var(--desk);
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #c7c3cf;
-    --text-h: #f3f1f6;
-    --bg: #15131a;
-    --surface: #1e1b26;
-    --border: #322e3c;
-    --code-bg: #24212c;
-    --code-flagged-bg: #4a3a12;
-    --accent: #c084fc;
-    --accent-contrast: #15131a;
-    --accent-bg: rgba(192, 132, 252, 0.12);
-    --accent-border: rgba(192, 132, 252, 0.4);
-    --warning: #fbbf24;
-    --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    --desk: #1a1815;
+    --sheet: #23201c;
+    --tile: #2a2622;
+    --ink: #ede6d8;
+    --ink-muted: #a59d8e;
+    --ink-faint: #4f4940;
+    --hairline: rgba(237, 230, 216, 0.13);
+    --hairline-strong: rgba(237, 230, 216, 0.24);
+    --pen: #e3705f;
+    --pen-wash: rgba(227, 112, 95, 0.12);
+    --fix: #7cc29d;
+    --fix-wash: rgba(124, 194, 157, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.2);
+    color-scheme: dark;
   }
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2,
-h3 {
-  font-weight: 600;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 2rem;
-  margin: 0 0 0.5rem;
-}
-
-h2 {
-  font-size: 1.15rem;
-  margin: 1.5rem 0 0.5rem;
-}
-
-h3 {
-  font-size: 1rem;
-  margin: 0.75rem 0 0.25rem;
-}
-
-p {
-  margin: 0 0 0.75rem;
-}
-
-button {
-  font: inherit;
-}
-
-code {
-  font-family: var(--mono);
-}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; color: var(--ink); letter-spacing: -0.01em; }
+p { margin: 0 0 0.75rem; }
+button, input, textarea { font: inherit; color: inherit; }
+code, pre { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+::selection { background: var(--pen-wash); }

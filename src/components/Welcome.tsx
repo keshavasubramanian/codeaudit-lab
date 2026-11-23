@@ -1,33 +1,97 @@
-export function Welcome({ onStart }: { onStart: () => void }) {
+import { useLayoutEffect, useRef } from "react";
+import gsap from "gsap";
+
+interface WelcomeProps {
+  animate: boolean;
+  onStart: () => void;
+  onReplayIntro: (() => void) | null;
+}
+
+const TAGLINE = ["Think", "critically.", "Audit", "confidently.", "Collaborate", "with", "AI."];
+
+export function Welcome({ animate, onStart, onReplayIntro }: WelcomeProps) {
+  const rootRef = useRef<HTMLElement>(null);
+
+  // Scene 2 of the intro composition: the title lands, then the page settles in.
+  useLayoutEffect(() => {
+    if (!animate) return;
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue("--ink").trim();
+    const faint = css.getPropertyValue("--ink-faint").trim();
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline();
+      const blurIn = { opacity: 1, filter: "blur(0px)", ease: "power4.out" };
+      tl.fromTo(".hero-kicker", { opacity: 0, filter: "blur(6px)" }, { ...blurIn, duration: 0.13 }, 0.15);
+      tl.fromTo(".hero-word", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, duration: 0.18, stagger: 0.067 }, 0.3);
+      tl.fromTo(".hero-underline path", { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, 0.7);
+      tl.fromTo(".hero-tagline", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 0.75);
+      tl.fromTo(".hero-tagline span", { color: faint }, { color: ink, duration: 0.25, stagger: 0.08, ease: "power2.out", clearProps: "color" }, 1.0);
+      tl.fromTo(".welcome-body", { opacity: 0, filter: "blur(6px)" }, { ...blurIn, duration: 0.35, ease: "expo.out" }, 1.55);
+    }, rootRef);
+    return () => ctx.revert();
+  }, [animate]);
+
   return (
-    <section className="card welcome">
-      <h1>CodeAudit Lab</h1>
-      <p className="subtitle">Think critically. Audit confidently. Collaborate with AI.</p>
-
-      <div className="welcome__scenario">
-        <h2>The scenario</h2>
-        <p>
-          A student organization used an AI coding assistant to draft Python code for an event
-          RSVP system. Your task is to audit the implementation before it gets deployed — the
-          same kind of review you'd do on any AI-assisted code before trusting it in production.
+    <section ref={rootRef} className="welcome">
+      <header className="hero">
+        <p className="kicker hero-kicker">✱ A 30-minute code review lab</p>
+        <h1 className="hero-title">
+          <span className="hero-word">
+            Code
+            <span className="hero-audit">
+              Audit
+              <svg className="hero-underline" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+                <path pathLength={100} strokeDasharray="100 120" strokeDashoffset={animate ? 110 : 0} d="M 8 24 C 120 12, 280 10, 392 17" />
+              </svg>
+            </span>
+          </span>{" "}
+          <span className="hero-word">Lab</span>
+        </h1>
+        <p className="hero-tagline">
+          {TAGLINE.map((w, i) => (
+            <span key={i}>{w} </span>
+          ))}
         </p>
+      </header>
+
+      <div className="welcome-body">
+        <article className="sheet scenario">
+          <p className="kicker">✱ The scenario</p>
+          <p className="scenario-text">
+            A student organization used an AI coding assistant to draft Python code for its event
+            RSVP system. Before it goes live, <em>you</em> are the reviewer.
+          </p>
+          <p>
+            Read the requirements, audit the function, and write down what you'd flag — the same
+            review you'd give any AI-assisted code before trusting it in production.
+          </p>
+          <ul className="scenario-facts">
+            <li><span className="fact-num">~30</span> minutes</li>
+            <li><span className="fact-num">1</span> Python function</li>
+            <li><span className="fact-num">0</span> grades</li>
+          </ul>
+        </article>
+
+        <p className="welcome-note">
+          This is a learning exercise, not a test or an official ASU assessment. There's no score —
+          the goal is practicing careful review, not getting a "right answer" on the first try.
+        </p>
+        <p className="welcome-note welcome-note--muted">
+          Your answers are saved only in this browser (local storage) as you go, so a refresh won't
+          lose them. On a shared computer, use "Reset session" on the last screen to clear them.
+        </p>
+
+        <div className="actions">
+          <button className="btn btn--ink" onClick={onStart}>
+            Start Code Audit
+          </button>
+          {onReplayIntro && (
+            <button className="btn btn--text" onClick={onReplayIntro}>
+              Replay intro
+            </button>
+          )}
+        </div>
       </div>
-
-      <p className="welcome__disclaimer">
-        This is a 30-minute educational exercise, not a test or an official ASU assessment.
-        There's no grade and no score — the goal is practicing the habit of auditing code
-        carefully, not getting a "right answer" on the first try.
-      </p>
-
-      <p className="welcome__storage-note">
-        Your answers are saved only in this browser (via local storage) as you go, so you can
-        refresh without losing progress. On a shared computer, use "Reset session" on the last
-        screen when you're done to clear them.
-      </p>
-
-      <button className="btn btn--primary" onClick={onStart}>
-        Start Code Audit
-      </button>
     </section>
   );
 }

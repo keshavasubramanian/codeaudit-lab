@@ -47,7 +47,8 @@ export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boo
               <details key={issue.id}>
                 <summary>{issue.title}</summary>
                 <p>{issue.explanation}</p>
-                <pre className="code-block code-block--small">{issue.fix}</pre>
+                <p>{issue.fix}</p>
+                <pre className="facilitator-code">{issue.fixCode}</pre>
               </details>
             ))
           ) : (

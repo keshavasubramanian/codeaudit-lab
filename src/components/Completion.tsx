@@ -51,36 +51,49 @@ export function Completion({
   }
 
   return (
-    <section className="card completion">
-      <h1>Session Complete</h1>
-      <p>Thanks for working through CodeAudit Lab.</p>
+    <section className="completion">
+      <header className="page-head">
+        <p className="kicker">✱ Done</p>
+        <h1>
+          Session <span className="pen-underline">complete</span>.
+        </h1>
+        <p className="lead">Thanks for working through CodeAudit Lab.</p>
+      </header>
 
-      <div className="completion__privacy">
-        <h2>Your privacy</h2>
-        <ul>
-          <li>No accounts or participant names were asked for.</li>
-          <li>No analytics code runs on this page.</li>
-          <li>Your responses are saved in this browser's local storage, not on a server.</li>
-          <li>Nothing here is automatically sent to the project creator or anyone else.</li>
-        </ul>
-      </div>
+      <div className="completion-grid">
+        <div className="sheet summary-sheet">
+          <p className="kicker">✱ Your feedback summary</p>
+          <p className="muted">
+            Select the text, or use the copy button — either way you can see exactly what would be
+            shared. Sharing it is entirely up to you.
+          </p>
+          <textarea
+            className="summary-preview"
+            readOnly
+            rows={12}
+            value={summary}
+            onFocus={(e) => e.target.select()}
+            aria-label="Feedback summary text"
+          />
+          <div className="actions">
+            <button className="btn btn--ink" onClick={handleCopy}>
+              {copied ? "Copied!" : "Copy feedback summary"}
+            </button>
+            <button className="btn btn--text" onClick={onReset}>
+              Reset session
+            </button>
+          </div>
+        </div>
 
-      <div className="completion__summary">
-        <h2>Feedback summary</h2>
-        <p className="hint-text">
-          Select the text below, or use the copy button — either way, you can see exactly what
-          would be shared.
-        </p>
-        <textarea className="summary-preview" readOnly rows={10} value={summary} onFocus={(e) => e.target.select()} />
-      </div>
-
-      <div className="completion__actions">
-        <button className="btn btn--secondary" onClick={handleCopy}>
-          {copied ? "Copied!" : "Copy feedback summary"}
-        </button>
-        <button className="btn btn--ghost" onClick={onReset}>
-          Reset session
-        </button>
+        <aside className="sheet privacy">
+          <p className="kicker">✱ Your privacy</p>
+          <ul>
+            <li>No accounts or participant names were asked for.</li>
+            <li>No analytics code runs on this page.</li>
+            <li>Your responses are saved in this browser's local storage, not on a server.</li>
+            <li>Nothing here is automatically sent to the project creator or anyone else.</li>
+          </ul>
+        </aside>
       </div>
     </section>
   );

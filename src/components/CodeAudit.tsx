@@ -12,6 +12,12 @@ interface CodeAuditProps {
   onSubmit: () => void;
 }
 
+const FIELDS: { key: keyof IssueEntry; label: string; placeholder: string }[] = [
+  { key: "problem", label: "Suspected problem", placeholder: "What looks wrong, and on which line?" },
+  { key: "explanation", label: "Why it matters", placeholder: "What input would break it? What would a student see?" },
+  { key: "fix", label: "Proposed fix", placeholder: "How would you change the code?" },
+];
+
 export function CodeAudit({
   suspiciousLines,
   issueEntries,
@@ -24,122 +30,134 @@ export function CodeAudit({
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
   const hasAnyIssueText = issueEntries.some(
-    (entry) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim()
+    (entry) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim(),
   );
+  const flagged = [...suspiciousLines].sort((a, b) => a - b);
 
   function handleSubmit() {
     setAttemptedSubmit(true);
-    if (hasAnyIssueText) {
-      onSubmit();
-    }
+    if (hasAnyIssueText) onSubmit();
   }
 
   return (
-    <section className="card audit">
-      <h1>Code Audit</h1>
+    <section className="audit">
+      <header className="page-head">
+        <p className="kicker">✱ Step 2 of 4 · about 12 minutes</p>
+        <h1>Audit the AI's draft.</h1>
+        <p className="lead">
+          Read the requirements, then mark anything in the code that doesn't hold up. Rough notes
+          are fine — you'll compare them with a guided review next.
+        </p>
+      </header>
 
-      <div className="audit__requirements">
-        <h2>Requirements</h2>
-        <ol>
+      <div className="sheet requirements">
+        <p className="kicker">✱ Requirements</p>
+        <ol className="req-list">
           {REQUIREMENTS.map((req, i) => (
-            <li key={i}>{req}</li>
+            <li key={i}>
+              <span className="req-num">{String(i + 1).padStart(2, "0")}</span>
+              <span>{req}</span>
+            </li>
           ))}
         </ol>
-        <p className="hint-text">
-          Input assumptions: <code>capacity</code> is an integer. <code>requests</code> is a list
-          of <code>(student_id, timestamp)</code> tuples, with string IDs and nonnegative integer
+        <p className="assumptions">
+          Inputs: <code>capacity</code> is an integer; <code>requests</code> is a list of{" "}
+          <code>(student_id, timestamp)</code> tuples with string IDs and non-negative integer
           timestamps.
         </p>
       </div>
 
-      <div className="audit__code-panel">
-        <h2>allocate_event_spots.py</h2>
-        <p className="hint-text">Click a line number to flag it as suspicious.</p>
-        <pre className="code-block" aria-label="Python code under review">
-          {CODE_LINES.map((line, i) => {
-            const lineNumber = i + 1;
-            const flagged = suspiciousLines.includes(lineNumber);
-            return (
-              <div key={lineNumber} className={`code-line ${flagged ? "code-line--flagged" : ""}`}>
-                <button
-                  type="button"
-                  className="code-line__number"
-                  onClick={() => onToggleLine(lineNumber)}
-                  aria-pressed={flagged}
-                  aria-label={`Flag line ${lineNumber} as suspicious`}
-                >
-                  {lineNumber}
-                </button>
-                <code className="code-line__text">{line || " "}</code>
-              </div>
-            );
-          })}
-        </pre>
-      </div>
+      <div className="audit-grid">
+        <figure className="sheet printout">
+          <div className="printout-head">
+            <span className="kicker kicker--plain">✱ AI draft · unreviewed</span>
+            <span className="kicker kicker--plain">allocate_event_spots.py</span>
+          </div>
+          <div className="printout-body" role="group" aria-label="Python code under review. Line number buttons flag a line.">
+            {CODE_LINES.map((line, i) => {
+              const n = i + 1;
+              const isFlagged = suspiciousLines.includes(n);
+              return (
+                <div key={n} className={`code-row${isFlagged ? " is-flagged" : ""}`}>
+                  <button
+                    type="button"
+                    className="code-ln"
+                    onClick={() => onToggleLine(n)}
+                    aria-pressed={isFlagged}
+                    aria-label={`${isFlagged ? "Unflag" : "Flag"} line ${n}`}
+                  >
+                    {n}
+                  </button>
+                  <code className="code-text">{line || " "}</code>
+                </div>
+              );
+            })}
+          </div>
+          <figcaption className="printout-foot">
+            {flagged.length === 0
+              ? "Tap a line number to flag it as suspicious."
+              : `Flagged ${flagged.length === 1 ? "line" : "lines"}: ${flagged.join(", ")}`}
+            <span className="swipe-hint"> · Swipe the code sideways to see long lines.</span>
+          </figcaption>
+        </figure>
 
-      <div className="audit__issues">
-        <h2>Your findings</h2>
-        <p className="hint-text">
-          Log up to three suspected issues. For each, describe the problem, explain why it's a
-          problem, and propose a fix.
-        </p>
-        {([0, 1, 2] as const).map((index) => (
-          <fieldset className="issue-card" key={index}>
-            <legend>Issue {index + 1}</legend>
-            <label>
-              Suspected problem
-              <textarea
-                rows={2}
-                value={issueEntries[index].problem}
-                onChange={(e) => onIssueChange(index, "problem", e.target.value)}
-                placeholder="e.g. Something looks off around the slicing logic..."
-              />
-            </label>
-            <label>
-              Explanation
-              <textarea
-                rows={2}
-                value={issueEntries[index].explanation}
-                onChange={(e) => onIssueChange(index, "explanation", e.target.value)}
-                placeholder="Why does this matter? What input would trigger it?"
-              />
-            </label>
-            <label>
-              Proposed fix
-              <textarea
-                rows={2}
-                value={issueEntries[index].fix}
-                onChange={(e) => onIssueChange(index, "fix", e.target.value)}
-                placeholder="How would you change the code?"
-              />
-            </label>
-          </fieldset>
-        ))}
-        {attemptedSubmit && !hasAnyIssueText && (
-          <p className="form-warning">Jot down at least one observation before continuing — even a guess is useful.</p>
-        )}
-      </div>
+        <div className="notes">
+          <h2 className="notes-title">Your margin notes</h2>
+          <p className="muted">
+            Log up to three issues. One clear observation is enough to continue.
+          </p>
 
-      <div className="audit__hints">
-        <h2>Hints</h2>
-        <ul className="hint-list">
-          {HINTS.map((hint, i) => (
-            <li key={i}>
-              {revealedHints[i] ? (
-                <p className="hint-revealed">{hint.question}</p>
-              ) : (
-                <button type="button" className="btn btn--ghost" onClick={() => onRevealHint(i)}>
-                  Reveal hint {i + 1}
-                </button>
-              )}
-            </li>
+          {([0, 1, 2] as const).map((index) => (
+            <fieldset className="sheet note-card" key={index}>
+              <legend className="note-legend">
+                <span className="note-num">{index + 1}</span> Issue {index + 1}
+              </legend>
+              {FIELDS.map((field) => (
+                <label key={field.key} className="field">
+                  <span className="field-label">{field.label}</span>
+                  <textarea
+                    rows={2}
+                    value={issueEntries[index][field.key]}
+                    onChange={(e) => onIssueChange(index, field.key, e.target.value)}
+                    placeholder={field.placeholder}
+                  />
+                </label>
+              ))}
+            </fieldset>
           ))}
-        </ul>
-      </div>
 
-      <button className="btn btn--primary" onClick={handleSubmit}>
-        Submit Findings & Continue
-      </button>
+          <div className="hints">
+            <p className="kicker">✱ Stuck? Optional hints</p>
+            <ul>
+              {HINTS.map((hint, i) => (
+                <li key={i}>
+                  {revealedHints[i] ? (
+                    <p className="hint-text">
+                      <span className="hint-num">{i + 1}.</span> {hint.question}
+                    </p>
+                  ) : (
+                    <button type="button" className="btn btn--text" onClick={() => onRevealHint(i)}>
+                      Reveal hint {i + 1}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {attemptedSubmit && !hasAnyIssueText && (
+            <p className="form-warning" role="alert">
+              Jot down at least one observation before continuing — even a guess is useful.
+            </p>
+          )}
+
+          <div className="actions">
+            <button className="btn btn--ink" onClick={handleSubmit}>
+              Submit Findings &amp; Continue
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

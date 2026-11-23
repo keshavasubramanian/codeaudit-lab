@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "EB Garamond"; src: url("assets/fonts/EBGaramond-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "Inter"; src: url("assets/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; }
+      @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; }
+      @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; }
+
+      :root {
+        --desk: #efe8da;
+        --sheet: #fbf8f1;
+        --ink: #1b1a17;
+        --ink-muted: #6b655a;
+        --hairline: rgba(27, 26, 23, 0.12);
+        --pen: #b83227;
+        --serif: "EB Garamond", Georgia, serif;
+        --sans: "Inter", Helvetica, sans-serif;
+        --mono: "JetBrains Mono", Menlo, monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--desk); }
+      #root { position: relative; width: 100%; height: 100%; color: var(--ink); }
+      #ground { position: absolute; inset: 0; background: var(--desk); }
+
+      /* ---------- scene 1: the AI-drafted printout ---------- */
+      #code-page { position: absolute; inset: 0; }
+      #sheet {
+        position: absolute; left: 192px; top: 195px; width: 1536px; height: 690px;
+        background: var(--sheet); border: 1px solid var(--hairline); border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(27, 26, 23, 0.08), 0 4px 16px rgba(27, 26, 23, 0.04);
+      }
+      #sheet-head {
+        position: absolute; left: 0; top: 0; right: 0; height: 64px; padding: 0 48px;
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 1px solid var(--hairline);
+        font: 400 28px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted);
+      }
+      #sheet-head .w { display: inline-block; }
+      #code { position: absolute; left: 48px; top: 98px; font: 400 28px/49px var(--mono); }
+      .row { display: flex; height: 49px; white-space: pre; }
+      .ln { width: 3ch; margin-right: 28px; text-align: right; color: var(--ink-muted); opacity: 0.7; }
+      .src { color: var(--ink); }
+      .src b { font-weight: 700; }
+      .gap .src { color: var(--ink-muted); }
+
+      #pen { position: absolute; left: 0; top: 0; width: 1536px; height: 690px; overflow: visible; }
+      #pen path { fill: none; stroke: var(--pen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .note {
+        position: absolute; font: italic 400 34px/1.1 var(--serif); color: var(--pen); white-space: nowrap;
+      }
+
+      /* ---------- scene 2: the title ---------- */
+      #title-card {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+      }
+      #title-kicker {
+        font: 400 28px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted);
+        margin-bottom: 40px;
+      }
+      #title {
+        font: 400 176px/1 var(--serif); letter-spacing: -0.025em; color: var(--ink);
+        display: flex; gap: 0.22em;
+      }
+      #title .w { display: inline-block; }
+      #word-audit { position: relative; display: inline-block; }
+      #underline {
+        position: absolute; left: -2%; width: 104%; bottom: -0.1em; height: 0.2em; overflow: visible;
+      }
+      #underline path { fill: none; stroke: var(--pen); stroke-width: 7; stroke-linecap: round; }
+      #tagline { margin-top: 56px; font: 400 40px/1.3 var(--sans); color: var(--ink); }
+      #tagline .w { display: inline-block; margin: 0 0.12em; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="8.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="ground"></div>
+
+      <div id="code-page" class="clip" data-start="0" data-duration="5" data-track-index="0">
+        <div id="sheet">
+          <div id="sheet-head">
+            <span><span class="w" id="kick-1">✱ AI draft</span> <span class="w" id="kick-2">· unreviewed</span></span>
+            <span class="w" id="kick-3">allocate_event_spots.py</span>
+          </div>
+
+          <div id="code">
+            <div class="row" id="row-0"><span class="ln">1</span><span class="src"><b>def</b> allocate_event_spots(capacity, requests):</span></div>
+            <div class="row gap" id="row-1"><span class="ln"></span><span class="src">    ⋮</span></div>
+            <div class="row" id="row-2"><span class="ln">13</span><span class="src">    seen_students = []</span></div>
+            <div class="row" id="row-3"><span class="ln">15</span><span class="src">    <b>for</b> entry <b>in</b> requests:</span></div>
+            <div class="row" id="row-4"><span class="ln">18</span><span class="src">        <b>if</b> student_id <b>not in</b> seen_students:</span></div>
+            <div class="row" id="row-5"><span class="ln">19</span><span class="src">            seen_students.append(student_id)</span></div>
+            <div class="row" id="row-6"><span class="ln">20</span><span class="src">            unique_requests.append((student_id, timestamp))</span></div>
+            <div class="row" id="row-7"><span class="ln">23</span><span class="src">    ordered_requests = sorted(unique_requests, key=<b>lambda</b> item: item[1])</span></div>
+            <div class="row gap" id="row-8"><span class="ln"></span><span class="src">    ⋮</span></div>
+            <div class="row" id="row-9"><span class="ln">31</span><span class="src">    confirmed = ordered_ids[:capacity]</span></div>
+            <div class="row" id="row-10"><span class="ln">32</span><span class="src">    waitlist = ordered_ids[capacity:]</span></div>
+          </div>
+
+          <!-- Pen marks, in sheet coordinates. Code column 0 sits at x=126.4; one char = 16.8px (JetBrains Mono, 0.6em); row i spans y = 98 + 49i .. +49. -->
+          <svg id="pen" viewBox="0 0 1536 690" data-layout-allow-overflow>
+            <path id="mark-a" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"
+              d="M 596 552 C 608 530, 750 527, 776 548 C 798 568, 764 591, 690 592 C 620 593, 580 581, 584 560 C 587 543, 614 534, 648 532" />
+            <path id="mark-c" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"
+              d="M 496 340 q 7 -5 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0 t 14 0" />
+            <path id="mark-b1" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"
+              d="M 1150 198 C 1168 198, 1172 204, 1172 220 L 1172 304 C 1172 314, 1178 318, 1188 319 C 1178 320, 1172 324, 1172 334 L 1172 418 C 1172 434, 1168 440, 1150 440" />
+            <path id="mark-b2" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110"
+              d="M 512 486 C 545 490, 585 482, 614 487" />
+          </svg>
+
+          <div class="note" id="note-a" style="left: 796px; top: 545px">capacity = −1 ?</div>
+          <div class="note" id="note-c" style="left: 866px; top: 300px">O(n²) lookups</div>
+          <div class="note" id="note-b" style="left: 1204px; top: 282px">dedupes<br />before sort?</div>
+        </div>
+      </div>
+
+      <div id="title-card" class="clip" data-start="4.7" data-duration="3.8" data-track-index="1">
+        <div id="title-kicker"><span class="w" id="tk-1">✱ a 30-minute</span> <span class="w" id="tk-2">code review lab</span></div>
+        <h1 id="title">
+          <span class="w" id="tw-1">Code<span id="word-audit">Audit<svg id="underline" viewBox="0 0 400 36" preserveAspectRatio="none" data-layout-allow-overflow><path id="underline-path" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="110" d="M 8 24 C 120 12, 280 10, 392 17" /></svg></span></span>
+          <span class="w" id="tw-2">Lab</span>
+        </h1>
+        <p id="tagline">
+          <span class="w">Think</span><span class="w">critically.</span><span class="w">Audit</span><span class="w">confidently.</span><span class="w">Collaborate</span><span class="w">with</span><span class="w">AI.</span>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const blurIn = { opacity: 1, filter: "blur(0px)", ease: "power4.out" };
+
+      // Scene 1 — the printout arrives, code types on line by line.
+      tl.fromTo("#sheet", { opacity: 0, filter: "blur(8px)" }, { ...blurIn, duration: 0.4, ease: "expo.out" }, 0.1);
+      ["#kick-1", "#kick-2", "#kick-3"].forEach((sel, i) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { ...blurIn, duration: 0.13 }, 0.3 + i * 0.067),
+      );
+      const rowLengths = [45, 5, 22, 26, 43, 44, 59, 72, 5, 38, 37];
+      rowLengths.forEach((len, i) => {
+        const at = 0.55 + i * 0.1;
+        tl.fromTo(`#row-${i} .ln`, { opacity: 0 }, { opacity: 0.7, duration: 0.15, ease: "none" }, at);
+        tl.fromTo(
+          `#row-${i} .src`,
+          { clipPath: "inset(0 100% 0 0)" },
+          { clipPath: "inset(0 0% 0 0)", duration: 0.05 + len * 0.004, ease: "none" },
+          at,
+        );
+      });
+
+      // The red pen: one issue at a time, mark first, then the margin note.
+      const draw = (sel, at, dur) =>
+        tl.fromTo(sel, { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" }, at);
+      const write = (sel, at, dur) =>
+        tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "power1.inOut" }, at);
+      draw("#mark-a", 1.9, 0.5);
+      write("#note-a", 2.25, 0.35);
+      draw("#mark-c", 2.45, 0.4);
+      write("#note-c", 2.75, 0.3);
+      draw("#mark-b1", 2.95, 0.4);
+      draw("#mark-b2", 3.1, 0.25);
+      write("#note-b", 3.2, 0.35);
+
+      // Hold so the last note reads, then the page blurs away (exit shorter than the entrance).
+      tl.to("#sheet", { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power3.in" }, 4.7);
+
+      // Scene 2 — the title lands and stays dead still.
+      ["#tk-1", "#tk-2"].forEach((sel, i) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(6px)" }, { ...blurIn, duration: 0.13 }, 4.85 + i * 0.067),
+      );
+      ["#tw-1", "#tw-2"].forEach((sel, i) =>
+        tl.fromTo(sel, { opacity: 0, filter: "blur(8px)" }, { ...blurIn, duration: 0.18 }, 5.0 + i * 0.067),
+      );
+      tl.fromTo("#underline-path", { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.inOut" }, 5.4);
+      tl.fromTo("#tagline", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 5.45);
+      document.querySelectorAll("#tagline .w").forEach((el, i) =>
+        tl.fromTo(el, { color: "#c9c1b2" }, { color: "#1b1a17", duration: 0.25, ease: "power2.out" }, 5.7 + i * 0.08),
+      );
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
