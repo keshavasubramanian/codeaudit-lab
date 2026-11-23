@@ -10,7 +10,13 @@
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--hairline);
 }
-.app-header__brand { font: 400 1.35rem/1 var(--serif); letter-spacing: -0.01em; }
+.app-header__brand {
+  font: 400 1.35rem/1 var(--serif); letter-spacing: -0.01em; color: var(--ink);
+  background: none; border: 0; padding: 0.25rem 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 6px;
+  transition: text-decoration-color 0.15s ease;
+}
+.app-header__brand:hover { text-decoration-color: var(--pen); }
 .app-header__brand span { color: var(--ink-muted); }
 
 .app-main {

@@ -103,9 +103,15 @@ function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="app-header__brand">
+        <button
+          type="button"
+          className="app-header__brand"
+          onClick={() => updateSession({ step: "welcome" })}
+          aria-label="CodeAudit Lab home"
+          title="Back to the home page (your answers are kept)"
+        >
           CodeAudit <span>Lab</span>
-        </div>
+        </button>
         <div className="header-actions">
           {session.step === "welcome" && !reducedMotion && (
             <button type="button" className="header-pill" onClick={() => setShowIntro(true)} aria-label="Replay intro">
