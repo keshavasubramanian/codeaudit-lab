@@ -266,12 +266,14 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
   position: fixed; inset: 0; z-index: 100; background: var(--desk);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
 }
-.intro-skip {
-  position: absolute; top: 1rem; right: 1rem; cursor: pointer;
+.intro-controls { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+.intro-btn {
+  cursor: pointer;
   background: none; border: 1px solid var(--hairline-strong); border-radius: 999px; color: var(--ink);
   font: 400 0.7rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; padding: 0.6rem 0.9rem;
 }
-.intro-skip:hover { border-color: var(--ink); }
+.intro-btn:hover { border-color: var(--ink); }
+.intro-btn[aria-pressed="false"] { color: var(--ink-muted); }
 .intro-compact-label { font: 400 0.7rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin: 0; }
 .intro-stage { position: relative; }
 .intro-sheet {

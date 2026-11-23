@@ -24,7 +24,7 @@ affiliated with or endorsed by ASU.
 
 **Implemented in the redesign (branch `redesign`):**
 - "Red-pen editorial" visual design: warm paper, EB Garamond / Inter / JetBrains Mono (self-hosted in `public/fonts`, SIL OFL), one red-pen accent, light and dark variants
-- Opening motion graphic: the flawed function types in and a red pen marks the three issues, then the title lands. Plays once per browser, has a "Skip intro" button, can be replayed from Welcome, and never plays with the OS "reduce motion" setting on. Phones get a shorter, cropped version.
+- Opening motion graphic: the flawed function types in and a red pen marks the three issues, then the title lands. Plays once per browser, has a "Skip intro" button, can be replayed from the header, has optional synthesized sound (typing ticks, pen scratches, a soft chime; Web Audio, no audio files; on/off toggle remembered; browsers may keep it silent until the visitor interacts), and never plays with the OS "reduce motion" setting on. Phones get a shorter, cropped version.
 - The intro was designed as a HyperFrames composition in `videos/codeaudit-intro/` (passes `hyperframes check` with no errors) and ported to `src/components/Intro.tsx` with the same timeline
 - Two-column audit (code stays in view while you write notes), flagged lines get a wavy red underline, real line-by-line red/green diff in the Guided Review
 

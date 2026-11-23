@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import * as sfx from "../lib/sfx";
 
 // Ported from videos/codeaudit-intro/index.html (the HyperFrames composition).
 // The sheet keeps the composition's 1536×690 design coordinates and is scaled to fit,
@@ -39,11 +40,40 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const [{ compact, s }, setFit] = useState(measure);
   const doneRef = useRef(false);
 
+  const [soundOn, setSoundOn] = useState(sfx.soundPref);
+  const [audioState, setAudioState] = useState<AudioContextState | "none">("none");
+
   function finish() {
     if (doneRef.current) return;
     doneRef.current = true;
     onDone();
   }
+
+  // Browsers keep audio suspended until the visitor interacts; the replay button counts, a cold page load does not.
+  useLayoutEffect(() => {
+    const c = sfx.getContext();
+    if (!c) return;
+    setAudioState(c.state);
+    const onChange = () => setAudioState(c.state);
+    c.addEventListener("statechange", onChange);
+    if (sfx.soundPref() && c.state === "suspended") c.resume().catch(() => {});
+    return () => c.removeEventListener("statechange", onChange);
+  }, []);
+
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    sfx.setSoundPref(next);
+    if (next) sfx.getContext()?.resume().catch(() => {});
+  }
+
+  const soundLabel = !soundOn
+    ? "Sound off"
+    : audioState === "none"
+      ? "Sound unavailable"
+      : audioState === "running"
+        ? "Sound on"
+        : "Tap for sound";
 
   useLayoutEffect(() => {
     const onResize = () => setFit(measure());
@@ -61,6 +91,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       // Compact mode only shows rows 9–10, so they type first instead of waiting off-camera.
       ROW_LENGTHS.forEach((len, i) => {
         const at = compact ? 0.55 + Math.max(0, i - 9) * 0.1 : 0.55 + i * 0.1;
+        if (!compact || i >= 9) tl.call(() => sfx.play((c, out, t) => sfx.typeRow(c, out, t, len)), [], at);
         tl.fromTo(`.intro-row-${i} .ln`, { opacity: 0 }, { opacity: 0.7, duration: 0.15, ease: "none" }, at);
         tl.fromTo(
           `.intro-row-${i} .src`,
@@ -70,10 +101,15 @@ export function Intro({ onDone }: { onDone: () => void }) {
         );
       });
 
-      const draw = (sel: string, at: number, dur: number) =>
-        tl.fromTo(sel, { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" }, at);
-      const write = (sel: string, at: number, dur: number) =>
-        tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "power1.inOut" }, at);
+      // Each visual beat also schedules its sound; sfx.play is a no-op while audio is off or blocked.
+      const draw = (sel: string, at: number, dur: number) => {
+        tl.call(() => sfx.play((c, out, t) => sfx.scratch(c, out, t, dur)), [], at);
+        return tl.fromTo(sel, { strokeDashoffset: 110 }, { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" }, at);
+      };
+      const write = (sel: string, at: number, dur: number) => {
+        tl.call(() => sfx.play((c, out, t) => sfx.scratch(c, out, t, dur, 3400)), [], at);
+        return tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "power1.inOut" }, at);
+      };
 
       let exitAt = 3.0;
       if (compact) {
@@ -89,7 +125,9 @@ export function Intro({ onDone }: { onDone: () => void }) {
         write("#intro-note-b", 3.2, 0.35);
         exitAt = 4.7;
       }
+      tl.call(() => sfx.play(sfx.whoosh), [], exitAt);
       tl.to([".intro-sheet", ".intro-compact-label"], { opacity: 0, filter: "blur(8px)", duration: 0.22, ease: "power3.in" }, exitAt);
+      tl.call(() => sfx.play(sfx.chime), [], exitAt + 0.22);
     }, rootRef);
     return () => ctx.revert();
     // The timeline is built once per layout mode; resizing only rescales the stage.
@@ -103,19 +141,24 @@ export function Intro({ onDone }: { onDone: () => void }) {
     : `scale(${s})`;
 
   return (
-    <div
-      ref={rootRef}
-      className="intro"
-      role="img"
-      aria-label="Intro animation: an AI-drafted Python function is marked up with a red pen at three suspicious lines."
-    >
-      <button type="button" className="intro-skip" onClick={finish}>
-        Skip intro →
-      </button>
+    <div ref={rootRef} className="intro">
+      <div className="intro-controls">
+        <button type="button" className="intro-btn" onClick={toggleSound} aria-pressed={soundOn}>
+          <span aria-hidden="true">{soundOn ? "♪" : "×"}</span> {soundLabel}
+        </button>
+        <button type="button" className="intro-btn" onClick={finish}>
+          Skip intro →
+        </button>
+      </div>
 
       {compact && <p className="intro-compact-label">✱ AI draft · allocate_event_spots.py</p>}
 
-      <div className="intro-stage" style={{ width: stageW, height: stageH }} aria-hidden="true">
+      <div
+        className="intro-stage"
+        style={{ width: stageW, height: stageH }}
+        role="img"
+        aria-label="Intro animation: an AI-drafted Python function is marked up with a red pen at three suspicious lines."
+      >
         <div className="intro-sheet" style={{ transform: sheetTransform }}>
           <div className="intro-sheet-head">
             <span>
