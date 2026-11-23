@@ -1,122 +1,96 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { CodeAudit } from "./components/CodeAudit";
+import { Completion } from "./components/Completion";
+import { FacilitatorPanel } from "./components/FacilitatorPanel";
+import { GuidedReview } from "./components/GuidedReview";
+import { Reflection } from "./components/Reflection";
+import { StepProgress } from "./components/StepProgress";
+import { Welcome } from "./components/Welcome";
+import { useSessionState } from "./hooks/useSessionState";
+import type { IssueEntry, ReflectionAnswers } from "./types";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { session, updateSession, resetSession } = useSessionState();
+
+  function handleStart() {
+    updateSession({ step: "audit", startedAt: new Date().toISOString() });
+  }
+
+  function handleToggleLine(lineNumber: number) {
+    const exists = session.suspiciousLines.includes(lineNumber);
+    updateSession({
+      suspiciousLines: exists
+        ? session.suspiciousLines.filter((n) => n !== lineNumber)
+        : [...session.suspiciousLines, lineNumber],
+    });
+  }
+
+  function handleIssueChange(index: 0 | 1 | 2, field: keyof IssueEntry, value: string) {
+    const nextEntries = [...session.issueEntries] as [IssueEntry, IssueEntry, IssueEntry];
+    nextEntries[index] = { ...nextEntries[index], [field]: value };
+    updateSession({ issueEntries: nextEntries });
+  }
+
+  function handleRevealHint(index: number) {
+    const next = [...session.revealedHints];
+    next[index] = true;
+    updateSession({ revealedHints: next });
+  }
+
+  function handleAuditSubmit() {
+    updateSession({ step: "review" });
+  }
+
+  function handleReviewContinue() {
+    updateSession({ step: "reflection" });
+  }
+
+  function handleReflectionChange(field: keyof ReflectionAnswers, value: string | number) {
+    updateSession({ reflection: { ...session.reflection, [field]: value } });
+  }
+
+  function handleReflectionSubmit() {
+    updateSession({ step: "completion", completedAt: new Date().toISOString() });
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-shell">
+      <header className="app-header">
+        <div className="app-header__brand">CodeAudit Lab</div>
+        <FacilitatorPanel />
+      </header>
 
-      <div className="ticks"></div>
+      <main className="app-main">
+        <StepProgress current={session.step} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {session.step === "welcome" && <Welcome onStart={handleStart} />}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {session.step === "audit" && (
+          <CodeAudit
+            suspiciousLines={session.suspiciousLines}
+            issueEntries={session.issueEntries}
+            revealedHints={session.revealedHints}
+            onToggleLine={handleToggleLine}
+            onIssueChange={handleIssueChange}
+            onRevealHint={handleRevealHint}
+            onSubmit={handleAuditSubmit}
+          />
+        )}
+
+        {session.step === "review" && <GuidedReview onContinue={handleReviewContinue} />}
+
+        {session.step === "reflection" && (
+          <Reflection
+            reflection={session.reflection}
+            onChange={handleReflectionChange}
+            onSubmit={handleReflectionSubmit}
+          />
+        )}
+
+        {session.step === "completion" && <Completion session={session} onReset={resetSession} />}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
