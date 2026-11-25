@@ -4,6 +4,7 @@ import { Completion } from "./components/Completion";
 import { FacilitatorPanel } from "./components/FacilitatorPanel";
 import { GuidedReview } from "./components/GuidedReview";
 import { Intro } from "./components/Intro";
+import { StartGate } from "./components/StartGate";
 import { Reflection } from "./components/Reflection";
 import { StepProgress } from "./components/StepProgress";
 import { Welcome } from "./components/Welcome";
@@ -16,8 +17,9 @@ const reducedMotion =
 
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
-  // The intro opens every page load, whatever step a saved session is on; it is skippable.
-  const [showIntro, setShowIntro] = useState(!reducedMotion);
+  // The start gate and intro open every page load, whatever step a saved session is on.
+  // The gate waits for a click so audio is allowed; reduced motion skips both.
+  const [introPhase, setIntroPhase] = useState<"gate" | "intro" | null>(reducedMotion ? null : "gate");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -73,10 +75,14 @@ function App() {
   }
 
   function handleIntroDone() {
-    setShowIntro(false);
+    setIntroPhase(null);
   }
 
-  if (showIntro) {
+  if (introPhase === "gate") {
+    return <StartGate onBegin={() => setIntroPhase("intro")} />;
+  }
+
+  if (introPhase === "intro") {
     return <Intro onDone={handleIntroDone} />;
   }
 
@@ -94,7 +100,7 @@ function App() {
         </button>
         <div className="header-actions">
           {session.step === "welcome" && !reducedMotion && (
-            <button type="button" className="header-pill" onClick={() => setShowIntro(true)} aria-label="Replay intro">
+            <button type="button" className="header-pill" onClick={() => setIntroPhase("intro")} aria-label="Replay intro">
               <span aria-hidden="true">↻</span>
               <span className="header-pill-text">Replay intro</span>
             </button>

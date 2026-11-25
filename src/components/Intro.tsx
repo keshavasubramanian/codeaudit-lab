@@ -104,7 +104,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       ROW_LENGTHS.forEach((len, i) => {
         const at = compact ? 0.55 + Math.max(0, i - 9) * 0.1 : 0.55 + i * 0.1;
         if (!compact || i >= 9) tl.call(() => sfx.play((c, out, t) => sfx.typeRow(c, out, t, len)), [], at);
-        tl.fromTo(`.intro-row-${i} .ln`, { opacity: 0 }, { opacity: 0.7, duration: 0.15, ease: "none" }, at);
+        tl.fromTo(`.intro-row-${i} .ln`, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, at);
         tl.fromTo(
           `.intro-row-${i} .src`,
           { clipPath: "inset(0 100% 0 0)" },
