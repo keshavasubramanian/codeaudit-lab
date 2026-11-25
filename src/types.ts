@@ -24,6 +24,11 @@ export interface SessionState {
   fixCode: string | null;
   /** Outcome of their latest test run, for the final summary. */
   fixResult: { passed: number; total: number } | null;
+  /** Optional 1–5 self-rating, asked on Welcome and again in Reflection. */
+  confidenceBefore: number | null;
+  confidenceAfter: number | null;
+  /** Step the student was on when they went back to Welcome, so they can resume there. */
+  lastStep: StepId | null;
   startedAt: string | null;
   completedAt: string | null;
 }
@@ -44,6 +49,20 @@ export const initialSessionState: SessionState = {
   },
   fixCode: null,
   fixResult: null,
+  confidenceBefore: null,
+  confidenceAfter: null,
+  lastStep: null,
   startedAt: null,
   completedAt: null,
 };
+
+/** True when the saved session holds anything beyond the initial state. */
+export function hasProgress(s: SessionState): boolean {
+  return (
+    s.startedAt !== null ||
+    s.suspiciousLines.length > 0 ||
+    s.issueEntries.some((e) => e.problem || e.explanation || e.fix) ||
+    s.fixCode !== null ||
+    s.confidenceBefore !== null
+  );
+}

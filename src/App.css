@@ -371,3 +371,7 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+.flag-feedback { margin: 0.5rem 0; font-size: 0.95rem; color: var(--ink-soft, inherit); }
+.flag-feedback--also { margin: 0 0 1rem; }
+.welcome-confidence { margin: 1.5rem 0; border: 0; padding: 0; }

@@ -2,9 +2,11 @@ import { useMemo } from "react";
 import { ANSWER_KEY, CODE_LINES, CORRECTED_CODE } from "../data/challenge";
 import { diffLines } from "../lib/diff";
 import type { IssueEntry, SessionState } from "../types";
+import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import { FixLab } from "./FixLab";
 
 interface GuidedReviewProps {
+  suspiciousLines: number[];
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
   fixCode: string | null;
   onFixCodeChange: (code: string | null) => void;
@@ -29,10 +31,11 @@ function MiniDiff({ removed, added }: { removed: string; added: string }) {
   );
 }
 
-export function GuidedReview({ issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
+export function GuidedReview({ suspiciousLines, issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
   const loggedFindings = issueEntries
     .map((entry, i) => ({ entry, n: i + 1 }))
     .filter(({ entry }) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim());
+  const { perIssue, unmatched } = matchFlaggedLines(suspiciousLines);
   const fullDiff = useMemo(() => diffLines(CODE_LINES, CORRECTED_CODE.split("\n")), []);
 
   return (
@@ -65,11 +68,21 @@ export function GuidedReview({ issueEntries, fixCode, onFixCodeChange, onFixResu
         </aside>
 
         <div className="answers">
+          {unmatched.length > 0 && (
+            <p className="flag-feedback flag-feedback--also">
+              Also flagged: {unmatched.join(", ")} — worth a second look, but not one of the three planted issues.
+            </p>
+          )}
           {ANSWER_KEY.map((issue, i) => (
             <article className="sheet answer" key={issue.id}>
               <p className="answer-num">{String(i + 1).padStart(2, "0")}</p>
               <h2>{issue.title.replace(/^Issue \d+ — /, "")}</h2>
               <p>{issue.explanation}</p>
+              <p className="flag-feedback">
+                {perIssue[i].length > 0
+                  ? `You flagged ${formatLines(perIssue[i])} ✓`
+                  : `Where to look: ${formatLines(issue.lines)}. None of your flagged lines landed here this time.`}
+              </p>
               <MiniDiff removed={issue.affectedCode} added={issue.fixCode} />
               <p className="answer-fix">
                 <span className="kicker kicker--plain">Fix</span> {issue.fix}

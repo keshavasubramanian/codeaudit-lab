@@ -55,6 +55,8 @@ export interface AnswerKeyIssue {
   explanation: string;
   fix: string;
   fixCode: string;
+  /** 1-based line numbers in CODE_LINES where the defect lives. */
+  lines: number[];
 }
 
 export const ANSWER_KEY: AnswerKeyIssue[] = [
@@ -65,6 +67,7 @@ export const ANSWER_KEY: AnswerKeyIssue[] = [
     explanation:
       "Python negative slice indices count backward from the end of the list, so capacity = -1 can confirm students (with three requests it confirms the first two) instead of confirming nobody.",
     fix: "Clamp capacity to zero before slicing.",
+    lines: [31, 32],
     fixCode: "effective_capacity = max(0, capacity)\nconfirmed = ordered_ids[:effective_capacity]\nwaitlist = ordered_ids[effective_capacity:]",
   },
   {
@@ -74,6 +77,7 @@ export const ANSWER_KEY: AnswerKeyIssue[] = [
     explanation:
       "The original code removes duplicates in list order before sorting requests by timestamp. A later registration can be retained instead of a student's earlier registration.",
     fix: "Sort all requests chronologically first, then deduplicate using student_id so the earliest timestamp always wins.",
+    lines: [15, 18, 19, 20, 23],
     fixCode: "ordered_requests = sorted(requests, key=lambda item: item[1])\nfor student_id, _timestamp in ordered_requests:\n    if student_id not in seen_students:\n        ordered_ids.append(student_id)",
   },
   {
@@ -83,6 +87,7 @@ export const ANSWER_KEY: AnswerKeyIssue[] = [
     explanation:
       "The list membership check can cost O(N) per iteration, producing O(N^2) time in the case of many unique requests.",
     fix: "Use a set for constant-time membership checks. After chronological sorting, the corrected implementation has O(N log N) expected time complexity.",
+    lines: [13, 18, 19],
     fixCode: "seen_students = set()\n...\nif student_id not in seen_students:\n    seen_students.add(student_id)",
   },
 ];
