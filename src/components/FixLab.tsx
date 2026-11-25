@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type ComponentType, type KeyboardEvent } from "react";
 import { CODE_LINES } from "../data/challenge";
 import { runChecks, type HarnessResult, type RunStatus } from "../lab/runner";
 
@@ -11,13 +11,27 @@ interface FixLabProps {
   onResult: (result: { passed: number; total: number } | null) => void;
 }
 
+const EDITOR_LABEL = "Python code for allocate_event_spots";
+
+type EditorComponent = ComponentType<{ value: string; onChange: (value: string) => void; label: string }>;
+
 type Phase = { kind: "idle" } | { kind: RunStatus } | { kind: "done"; result: HarnessResult } | { kind: "error"; message: string };
 
 export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
   const source = code ?? FLAWED_CODE;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [ranSource, setRanSource] = useState<string | null>(null);
+  // CodeMirror is loaded on demand; the plain textarea shows while it loads or if loading fails.
+  const [Editor, setEditor] = useState<EditorComponent | null>(null);
   const busy = phase.kind === "loading" || phase.kind === "running";
+
+  useEffect(() => {
+    let cancelled = false;
+    import("./CodeMirrorEditor")
+      .then((m) => { if (!cancelled) setEditor(() => m.default); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   async function handleRun() {
     setPhase({ kind: "running" });
@@ -69,18 +83,27 @@ export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
           sent anywhere. The first run downloads Python (about 10&nbsp;MB), so it takes a few seconds.
         </p>
 
-        <label className="sr-only" htmlFor="fixlab-editor">Python code for allocate_event_spots</label>
-        <textarea
-          id="fixlab-editor"
-          className="fixlab-editor"
-          value={source}
-          onChange={(e) => onCodeChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          wrap="off"
-        />
+        <div className="fixlab-editor-wrap" data-testid="fixlab-editor">
+          {Editor ? (
+            <Editor value={source} onChange={onCodeChange} label={EDITOR_LABEL} />
+          ) : (
+            <textarea
+              id="fixlab-editor"
+              className="fixlab-editor"
+              aria-label={EDITOR_LABEL}
+              value={source}
+              onChange={(e) => onCodeChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              wrap="off"
+            />
+          )}
+        </div>
+        {Editor && (
+          <p className="muted fixlab-hint">Tab moves focus out of the editor. Use Ctrl/Cmd+] to indent and Ctrl/Cmd+[ to outdent.</p>
+        )}
 
         <div className="actions fixlab-actions">
           <button className="btn btn--ink" onClick={handleRun} disabled={busy}>
