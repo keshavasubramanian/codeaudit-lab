@@ -31,6 +31,6 @@ export const FEEDBACK_COLLECTION_NOTE =
 
 export const FIX_LAB_NOTE =
   "The optional \"Run tests\" panel runs Python in the participant's own browser. On first use it downloads " +
-  "Pyodide (about 10 MB) from the jsDelivr CDN, so it needs internet access to cdn.jsdelivr.net; school or " +
-  "lab networks that block it will show an error, and the rest of the exercise still works. Participants' " +
-  "code is never uploaded.";
+  "Pyodide (about 10 MB) from this same site (no third-party CDN, so no extra domain needs to be allowed). " +
+  "If the download fails, for example on a very slow network, the panel shows an error and the rest of the " +
+  "exercise still works. Participants' code is never uploaded.";

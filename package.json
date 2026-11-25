@@ -4,7 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "copy-pyodide": "node scripts/copy-pyodide.mjs",
+    "predev": "npm run copy-pyodide",
     "dev": "vite",
+    "prebuild": "npm run copy-pyodide",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -29,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
+    "pyodide": "0.27.7",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
   }
