@@ -40,7 +40,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const [{ compact, s }, setFit] = useState(measure);
   const doneRef = useRef(false);
 
-  const [soundOn, setSoundOn] = useState(sfx.soundPref);
   const [audioState, setAudioState] = useState<AudioContextState | "none">("none");
 
   function finish() {
@@ -56,7 +55,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     setAudioState(c.state);
     const onChange = () => setAudioState(c.state);
     c.addEventListener("statechange", onChange);
-    if (sfx.soundPref() && c.state === "suspended") c.resume().catch(() => {});
+    if (c.state === "suspended") c.resume().catch(() => {});
     return () => c.removeEventListener("statechange", onChange);
   }, []);
 
@@ -66,26 +65,19 @@ export function Intro({ onDone }: { onDone: () => void }) {
     c.resume().then(() => sfx.play((ac, out, t) => sfx.scratch(ac, out, t, 0.25))).catch(() => {});
   }
 
-  // Any click in the intro counts as the interaction browsers require before they allow audio.
-  function toggleSound() {
-    const c = sfx.getContext();
-    if (soundOn && c && c.state !== "running") {
-      unlockAudio(); // "Tap for sound": turn it on, don't switch it off
-      return;
-    }
-    const next = !soundOn;
-    setSoundOn(next);
-    sfx.setSoundPref(next);
-    if (next) unlockAudio();
-  }
+  // Sound is always on. A fresh visit stays silent until the first click, tap or key press,
+  // because browsers block audio until then; any of those anywhere unlocks it.
+  useLayoutEffect(() => {
+    const unlock = () => unlockAudio();
+    window.addEventListener("pointerdown", unlock);
+    window.addEventListener("keydown", unlock);
+    return () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+  }, []);
 
-  const soundLabel = !soundOn
-    ? "Sound off"
-    : audioState === "none"
-      ? "Sound unavailable"
-      : audioState === "running"
-        ? "Sound on"
-        : "Tap for sound";
+  const audioBlocked = audioState === "suspended";
 
   useLayoutEffect(() => {
     const onResize = () => setFit(measure());
@@ -153,11 +145,13 @@ export function Intro({ onDone }: { onDone: () => void }) {
     : `scale(${s})`;
 
   return (
-    <div ref={rootRef} className="intro" onPointerDown={(e) => soundOn && !(e.target as Element).closest(".intro-btn") && unlockAudio()}>
+    <div ref={rootRef} className="intro">
       <div className="intro-controls">
-        <button type="button" className="intro-btn" onClick={toggleSound} aria-pressed={soundOn}>
-          <span aria-hidden="true">{soundOn ? "♪" : "×"}</span> {soundLabel}
-        </button>
+        {audioBlocked && (
+          <button type="button" className="intro-btn" onClick={unlockAudio}>
+            <span aria-hidden="true">♪</span> Tap for sound
+          </button>
+        )}
         <button type="button" className="intro-btn" onClick={finish}>
           Skip intro →
         </button>

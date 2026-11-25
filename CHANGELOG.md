@@ -2,6 +2,12 @@
 
 Each entry says what changed and **why**. Nothing here reports results from real students; none have used the app yet.
 
+## 2026-11-25 — Intro: no start card, sound always on
+
+**What:** removed the "Begin (with sound) / Begin without sound" start card and the sound on/off switch. The intro opens immediately on every visit and always uses sound; "Replay intro" stays in the header.
+**Why:** the start card was an extra step before the product, and the creator wants the animation and sound to be part of every visit.
+**Limit:** browsers block audio until the first click, tap or key press, so a first visit starts silent and sound joins on that interaction ("Tap for sound" appears only while blocked).
+
 ## 2026-11-25 — Production hardening round (not yet deployed)
 
 **What (implemented, on branch `integrate/wave1`):** three challenges (RSVP, shared bill, grade average) with a chooser; 30-minute advisory audit timer; flagged-line feedback, resume, before/after confidence question; CodeMirror editor; click-to-begin start card for reliable sound; contrast and focus fixes; self-hosted Pyodide (no CDN) and strict security headers; 20 Playwright tests and a CI workflow (written, not yet run). Also fixed: phone-width sideways scrolling on the review page (an older bug), and a new bug where answering the confidence question hid "Start Code Audit".

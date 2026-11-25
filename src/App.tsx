@@ -4,7 +4,6 @@ import { Completion } from "./components/Completion";
 import { FacilitatorPanel } from "./components/FacilitatorPanel";
 import { GuidedReview } from "./components/GuidedReview";
 import { Intro } from "./components/Intro";
-import { StartGate } from "./components/StartGate";
 import { Reflection } from "./components/Reflection";
 import { StepProgress } from "./components/StepProgress";
 import { getChallenge } from "./data/challenge";
@@ -19,9 +18,8 @@ const reducedMotion =
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
   const challenge = getChallenge(session.challengeId);
-  // The start gate and intro open every page load, whatever step a saved session is on.
-  // The gate waits for a click so audio is allowed; reduced motion skips both.
-  const [introPhase, setIntroPhase] = useState<"gate" | "intro" | null>(reducedMotion ? null : "gate");
+  // The intro opens every page load, whatever step a saved session is on; reduced motion skips it.
+  const [introPhase, setIntroPhase] = useState<"intro" | null>(reducedMotion ? null : "intro");
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -94,10 +92,6 @@ function App() {
 
   function handleIntroDone() {
     setIntroPhase(null);
-  }
-
-  if (introPhase === "gate") {
-    return <StartGate onBegin={() => setIntroPhase("intro")} />;
   }
 
   if (introPhase === "intro") {

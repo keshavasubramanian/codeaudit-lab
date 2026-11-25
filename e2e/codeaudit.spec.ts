@@ -6,12 +6,10 @@ import {
 
 test.describe('intro', () => {
   test.use({ reducedMotion: 'no-preference' })
-  test('start card, then the intro, then "Skip intro" leads to Welcome', async ({ page }) => {
+  test('intro plays straight away (no start card, no sound switch); "Skip intro" leads to Welcome', async ({ page }) => {
     await page.goto('/')
-    const begin = page.getByRole('button', { name: /Begin \(with sound\)/ })
-    await expect(begin).toBeFocused()
-    await expect(page.getByRole('button', { name: 'Skip intro →' })).toHaveCount(0)
-    await begin.click()
+    await expect(page.getByRole('button', { name: /Begin/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /Sound (on|off)/ })).toHaveCount(0)
     const skip = page.getByRole('button', { name: 'Skip intro →' })
     await expect(skip).toBeVisible()
     await skip.click()

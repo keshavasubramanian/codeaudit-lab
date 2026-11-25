@@ -3,25 +3,6 @@
 
 type Ctx = BaseAudioContext;
 
-// v2: v1 could be saved as "off" by a bug where tapping "Tap for sound" switched sound off.
-const PREF_KEY = "codeaudit-lab-sound-v2";
-
-export function soundPref(): boolean {
-  try {
-    return window.localStorage.getItem(PREF_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
-
-export function setSoundPref(on: boolean) {
-  try {
-    window.localStorage.setItem(PREF_KEY, on ? "on" : "off");
-  } catch {
-    // Preference just won't persist.
-  }
-}
-
 const noiseCache = new WeakMap<Ctx, AudioBuffer>();
 function noiseSource(c: Ctx): AudioBufferSourceNode {
   let buf = noiseCache.get(c);
@@ -135,9 +116,9 @@ export function getContext(): AudioContext | null {
   return ctx;
 }
 
-/** Plays only when sound is on and the browser has allowed audio; otherwise silently does nothing. */
+/** Plays once the browser has allowed audio (after the visitor's first click, tap or key); until then does nothing. */
 export function play(voice: (c: AudioContext, out: AudioNode, t: number) => void) {
   const c = ctx;
-  if (!c || !master || c.state !== "running" || !soundPref()) return;
+  if (!c || !master || c.state !== "running") return;
   voice(c, master, c.currentTime + 0.01);
 }
