@@ -1,16 +1,16 @@
-import { ANSWER_KEY } from "../data/challenge";
+import type { AnswerKeyIssue } from "../data/challenge";
 
 export interface FlagMatches {
-  /** Flagged lines that fall on each issue, in ANSWER_KEY order. */
+  /** Flagged lines that fall on each issue, in answer-key order. */
   perIssue: number[][];
   /** Flagged lines that fall on none of the three issues. */
   unmatched: number[];
 }
 
-export function matchFlaggedLines(flagged: number[]): FlagMatches {
+export function matchFlaggedLines(flagged: number[], answerKey: AnswerKeyIssue[]): FlagMatches {
   const sorted = [...flagged].sort((a, b) => a - b);
-  const perIssue = ANSWER_KEY.map((issue) => sorted.filter((n) => issue.lines.includes(n)));
-  const unmatched = sorted.filter((n) => !ANSWER_KEY.some((issue) => issue.lines.includes(n)));
+  const perIssue = answerKey.map((issue) => sorted.filter((n) => issue.lines.includes(n)));
+  const unmatched = sorted.filter((n) => !answerKey.some((issue) => issue.lines.includes(n)));
   return { perIssue, unmatched };
 }
 

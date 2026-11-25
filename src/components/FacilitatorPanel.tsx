@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { ANSWER_KEY } from "../data/challenge";
+import type { AnswerKeyIssue } from "../data/challenge";
 import { FEEDBACK_COLLECTION_NOTE, FIX_LAB_NOTE, GROUND_RULES, SCHEDULE, SOCRATIC_QUESTIONS } from "../data/facilitator";
 
-export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boolean }) {
+interface FacilitatorPanelProps {
+  answerKey: AnswerKeyIssue[];
+  answerKeyUnlocked: boolean;
+}
+
+export function FacilitatorPanel({ answerKey, answerKeyUnlocked }: FacilitatorPanelProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -43,7 +48,7 @@ export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boo
 
           <h2>Answer key</h2>
           {answerKeyUnlocked ? (
-            ANSWER_KEY.map((issue) => (
+            answerKey.map((issue) => (
               <details key={issue.id}>
                 <summary>{issue.title}</summary>
                 <p>{issue.explanation}</p>

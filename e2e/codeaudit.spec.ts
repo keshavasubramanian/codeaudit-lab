@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
-  FIXED_CODE, NOTE, STORAGE_KEY, fillAudit, finishSession, getEditorCode, setEditorCode,
+  BILL_FIXED_CODE, FIXED_CODE, GRADES_FIXED_CODE, NOTE, STORAGE_KEY, fillAudit, finishSession, getEditorCode, setEditorCode,
   startAudit, submitAudit, toReflection,
 } from './helpers'
 
@@ -125,6 +125,69 @@ test('fix-and-test: AI draft scores 5 of 8, corrected code scores 8 of 8', async
   await run.click()
   await expect(score).toHaveText(/8 of 8 checks pass — all three issues fixed\./, { timeout: 60_000 })
 })
+
+test.describe('challenge chooser', () => {
+  test('defaults to the RSVP challenge and lists all three', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('radio')).toHaveCount(3 + 5) // 3 challenges + 5 confidence options
+    await expect(page.getByRole('radio', { name: /Event RSVP allocation/ })).toBeChecked()
+  })
+
+  test('is hidden once the audit has started; Start over brings it back', async ({ page }) => {
+    await startAudit(page, 'Splitting a shared bill')
+    await expect(page.locator('code', { hasText: 'def split_bill' }).first()).toBeVisible()
+    await page.getByRole('button', { name: 'CodeAudit Lab home' }).click()
+    await expect(page.getByRole('radio', { name: /Splitting a shared bill/ })).toHaveCount(0)
+    await expect(page.getByText(/Current challenge:/)).toContainText('Splitting a shared bill')
+    page.once('dialog', (d) => d.accept())
+    await page.getByRole('button', { name: 'Start over' }).click()
+    await expect(page.getByRole('radio', { name: /Event RSVP allocation/ })).toBeChecked()
+  })
+
+  test('a saved session without challengeId loads as RSVP', async ({ page }) => {
+    await page.addInitScript(([key]) => {
+      localStorage.setItem(key, JSON.stringify({ step: 'audit', startedAt: new Date().toISOString() }))
+    }, [STORAGE_KEY])
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Flag line 18' })).toBeVisible()
+    await expect(page.getByText('def allocate_event_spots(capacity, requests):')).toBeVisible()
+  })
+})
+
+const NEW_CHALLENGES = [
+  { title: 'Splitting a shared bill', fn: 'split_bill', line: 9, fixed: BILL_FIXED_CODE, answerTitle: /Tip charged on the tax/ },
+  { title: 'Late-penalised grade average', fn: 'course_average', line: 14, fixed: GRADES_FIXED_CODE, answerTitle: /Dropping before penalising/ },
+]
+
+for (const c of NEW_CHALLENGES) {
+  test(`${c.title}: review shows its answers; draft fails 3 checks, corrected code passes all`, async ({ page }) => {
+    test.setTimeout(240_000)
+    await startAudit(page, c.title)
+    await fillAudit(page, 'Something looks off here.', c.line)
+    await submitAudit(page)
+    await expect(page.getByRole('heading', { name: c.answerTitle })).toBeVisible()
+    await expect(page.getByText(/You flagged line/).first()).toBeVisible()
+
+    const score = page.locator('.fixlab-score')
+    const run = page.getByRole('button', { name: 'Run tests' })
+    expect(await getEditorCode(page)).toContain(`def ${c.fn}`)
+    await run.click()
+    await expect(score).toHaveText(/5 of 8 checks pass/, { timeout: 60_000 })
+    await expect(page.locator('.fixlab-checks li.is-fail')).toHaveCount(3)
+
+    await setEditorCode(page, c.fixed)
+    await run.click()
+    await expect(score).toHaveText(/8 of 8 checks pass — all three issues fixed\./, { timeout: 60_000 })
+
+    await page.getByRole('button', { name: 'Facilitator notes' }).click()
+    await expect(page.locator('.facilitator__panel details')).toHaveCount(3)
+    await page.getByRole('button', { name: 'Hide facilitator notes' }).click()
+
+    await toReflection(page)
+    await finishSession(page)
+    await expect(page.getByLabel('Feedback summary text')).toHaveValue(new RegExp(`Challenge: ${c.title} \\(${c.fn}\\)`))
+  })
+}
 
 test.describe('phone width', () => {
   test.use({ viewport: { width: 375, height: 812 } })

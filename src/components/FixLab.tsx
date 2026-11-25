@@ -1,24 +1,24 @@
 import { useEffect, useState, type ComponentType, type KeyboardEvent } from "react";
-import { CODE_LINES } from "../data/challenge";
+import type { Challenge } from "../data/challenge";
 import { runChecks, type HarnessResult, type RunStatus } from "../lab/runner";
 
-const FLAWED_CODE = CODE_LINES.join("\n");
 const ISSUE_LABEL = { issue1: "Issue 1", issue2: "Issue 2", issue3: "Issue 3" } as const;
 
 interface FixLabProps {
+  challenge: Challenge;
   code: string | null;
   onCodeChange: (code: string | null) => void;
   onResult: (result: { passed: number; total: number } | null) => void;
 }
 
-const EDITOR_LABEL = "Python code for allocate_event_spots";
-
 type EditorComponent = ComponentType<{ value: string; onChange: (value: string) => void; label: string }>;
 
 type Phase = { kind: "idle" } | { kind: RunStatus } | { kind: "done"; result: HarnessResult } | { kind: "error"; message: string };
 
-export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
-  const source = code ?? FLAWED_CODE;
+export function FixLab({ challenge, code, onCodeChange, onResult }: FixLabProps) {
+  const draft = challenge.codeLines.join("\n");
+  const source = code ?? draft;
+  const editorLabel = `Python code for ${challenge.functionName}`;
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [ranSource, setRanSource] = useState<string | null>(null);
   // CodeMirror is loaded on demand; the plain textarea shows while it loads or if loading fails.
@@ -37,7 +37,7 @@ export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
     setPhase({ kind: "running" });
     setRanSource(source);
     try {
-      const result = await runChecks(source, (s) => setPhase({ kind: s }));
+      const result = await runChecks(challenge.id, source, (s) => setPhase({ kind: s }));
       setPhase({ kind: "done", result });
       onResult(result.ok ? { passed: result.checks.filter((c) => c.passed).length, total: result.checks.length } : null);
     } catch (err) {
@@ -79,18 +79,18 @@ export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
       <div className="fixlab-body">
         <h2 id="fixlab-title">Fix it, then run the tests.</h2>
         <p className="muted">
-          Edit the AI draft below and run 8 checks against it. The Python runs inside your browser; your code isn't
+          Edit the AI draft below and run {challenge.checkCount} checks against it. The Python runs inside your browser; your code isn't
           sent anywhere. The first run downloads Python (about 10&nbsp;MB) from this same site, so it takes a few seconds.
         </p>
 
         <div className="fixlab-editor-wrap" data-testid="fixlab-editor">
           {Editor ? (
-            <Editor value={source} onChange={onCodeChange} label={EDITOR_LABEL} />
+            <Editor value={source} onChange={onCodeChange} label={editorLabel} />
           ) : (
             <textarea
               id="fixlab-editor"
               className="fixlab-editor"
-              aria-label={EDITOR_LABEL}
+              aria-label={editorLabel}
               value={source}
               onChange={(e) => onCodeChange(e.target.value)}
               onKeyDown={handleKeyDown}

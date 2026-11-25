@@ -34,7 +34,7 @@ function killWorker() {
   worker = null;
 }
 
-export function runChecks(code: string, onStatus?: (s: RunStatus) => void): Promise<HarnessResult> {
+export function runChecks(challengeId: string, code: string, onStatus?: (s: RunStatus) => void): Promise<HarnessResult> {
   const w = getWorker();
   const id = nextId++;
 
@@ -72,6 +72,6 @@ export function runChecks(code: string, onStatus?: (s: RunStatus) => void): Prom
     }
 
     w.addEventListener("message", onMessage);
-    w.postMessage({ id, code });
+    w.postMessage({ id, challengeId, code });
   });
 }

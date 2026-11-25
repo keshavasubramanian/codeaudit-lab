@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { getChallenge, type Challenge } from "../data/challenge";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import type { SessionState } from "../types";
 
-function flaggedLinesSummary(flagged: number[]): string[] {
+function flaggedLinesSummary(flagged: number[], challenge: Challenge): string[] {
   if (flagged.length === 0) return ["Flagged lines: none"];
-  const { perIssue, unmatched } = matchFlaggedLines(flagged);
+  const { perIssue, unmatched } = matchFlaggedLines(flagged, challenge.answerKey);
   const out = [`Flagged lines: ${[...flagged].sort((a, b) => a - b).join(", ")}`];
   perIssue.forEach((hits, i) => {
     out.push(`  Issue ${i + 1}: ${hits.length > 0 ? `flagged ${formatLines(hits)}` : "no flagged line here"}`);
@@ -14,9 +15,12 @@ function flaggedLinesSummary(flagged: number[]): string[] {
 }
 
 function buildSummary(session: SessionState): string {
+  const challenge = getChallenge(session.challengeId);
   const lines: string[] = [];
   lines.push("CodeAudit Lab — Feedback Summary");
   lines.push("(generated locally in your browser; not submitted anywhere)");
+  lines.push("");
+  lines.push(`Challenge: ${challenge.title} (${challenge.functionName})`);
   lines.push("");
   lines.push("Findings logged:");
   session.issueEntries.forEach((entry, i) => {
@@ -28,7 +32,7 @@ function buildSummary(session: SessionState): string {
     }
   });
   lines.push("");
-  lines.push(...flaggedLinesSummary(session.suspiciousLines));
+  lines.push(...flaggedLinesSummary(session.suspiciousLines, challenge));
   lines.push("");
   lines.push(
     session.fixResult

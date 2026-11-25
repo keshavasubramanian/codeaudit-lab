@@ -9,13 +9,13 @@ const INDEX_URL = `${self.location.origin}${import.meta.env.BASE_URL}pyodide/${P
 
 interface Pyodide {
   runPython(code: string): unknown;
-  globals: { get(name: string): (source: string) => string };
+  globals: { get(name: string): (challengeId: string, source: string) => string };
 }
 
 // The project's TS lib is "DOM", so describe the few worker APIs we use ourselves.
 const worker = self as unknown as {
   postMessage(message: WorkerReply): void;
-  onmessage: ((event: MessageEvent<{ id: number; code: string }>) => void) | null;
+  onmessage: ((event: MessageEvent<{ id: number; challengeId: string; code: string }>) => void) | null;
 };
 
 export type WorkerReply =
@@ -39,11 +39,11 @@ function loadOnce(): Promise<Pyodide> {
 }
 
 worker.onmessage = async (event) => {
-  const { id, code } = event.data;
+  const { id, challengeId, code } = event.data;
   try {
     const py = await loadOnce();
     worker.postMessage({ type: "status", status: "running" });
-    const json = py.globals.get("run_checks")(code);
+    const json = py.globals.get("run_checks")(challengeId, code);
     worker.postMessage({ type: "result", id, json });
   } catch (err) {
     ready = null; // let the next click retry the download

@@ -7,6 +7,7 @@ import { Intro } from "./components/Intro";
 import { StartGate } from "./components/StartGate";
 import { Reflection } from "./components/Reflection";
 import { StepProgress } from "./components/StepProgress";
+import { getChallenge } from "./data/challenge";
 import { Welcome } from "./components/Welcome";
 import { useSessionState } from "./hooks/useSessionState";
 import { hasProgress, type IssueEntry, type ReflectionAnswers } from "./types";
@@ -17,6 +18,7 @@ const reducedMotion =
 
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
+  const challenge = getChallenge(session.challengeId);
   // The start gate and intro open every page load, whatever step a saved session is on.
   // The gate waits for a click so audio is allowed; reduced motion skips both.
   const [introPhase, setIntroPhase] = useState<"gate" | "intro" | null>(reducedMotion ? null : "gate");
@@ -121,7 +123,7 @@ function App() {
               <span className="header-pill-text">Replay intro</span>
             </button>
           )}
-          <FacilitatorPanel answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
+          <FacilitatorPanel answerKey={challenge.answerKey} answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
         </div>
       </header>
 
@@ -131,6 +133,8 @@ function App() {
         {session.step === "welcome" && (
           <Welcome
             animate={!reducedMotion}
+            challenge={challenge}
+            onChallengeChange={(challengeId) => updateSession({ challengeId })}
             onStart={handleStart}
             hasProgress={hasProgress(session)}
             confidenceBefore={session.confidenceBefore}
@@ -142,6 +146,7 @@ function App() {
 
         {session.step === "audit" && (
           <CodeAudit
+            challenge={challenge}
             startedAt={session.startedAt}
             suspiciousLines={session.suspiciousLines}
             issueEntries={session.issueEntries}
@@ -155,6 +160,7 @@ function App() {
 
         {session.step === "review" && (
           <GuidedReview
+            challenge={challenge}
             suspiciousLines={session.suspiciousLines}
             issueEntries={session.issueEntries}
             fixCode={session.fixCode}

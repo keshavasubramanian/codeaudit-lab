@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { CHALLENGES, type Challenge } from "../data/challenge";
 import { ConfidenceScale } from "./ConfidenceScale";
 
 interface WelcomeProps {
   animate: boolean;
+  challenge: Challenge;
+  onChallengeChange: (id: string) => void;
   onStart: () => void;
   hasProgress: boolean;
   confidenceBefore: number | null;
@@ -14,7 +17,7 @@ interface WelcomeProps {
 
 const TAGLINE = ["Think", "critically.", "Audit", "confidently.", "Collaborate", "with", "AI."];
 
-export function Welcome({ animate, onStart, hasProgress, confidenceBefore, onConfidenceChange, onContinue, onStartOver }: WelcomeProps) {
+export function Welcome({ animate, challenge, onChallengeChange, onStart, hasProgress, confidenceBefore, onConfidenceChange, onContinue, onStartOver }: WelcomeProps) {
   const rootRef = useRef<HTMLElement>(null);
 
   // Scene 2 of the intro composition: the title lands, then the page settles in.
@@ -63,8 +66,7 @@ export function Welcome({ animate, onStart, hasProgress, confidenceBefore, onCon
         <article className="sheet scenario">
           <p className="kicker">✱ The scenario</p>
           <p className="scenario-text">
-            A student organization used an AI coding assistant to draft Python code for its event
-            RSVP system. Before it goes live, <em>you</em> are the reviewer.
+            {challenge.scenario} Before it goes live, <em>you</em> are the reviewer.
           </p>
           <p>
             Read the requirements, audit the function, and write down what you'd flag — the same
@@ -85,6 +87,33 @@ export function Welcome({ animate, onStart, hasProgress, confidenceBefore, onCon
           Your answers are saved only in this browser (local storage) as you go, so a refresh won't
           lose them. On a shared computer, use "Reset session" on the last screen to clear them.
         </p>
+
+        {hasProgress ? (
+          <p className="welcome-note">
+            Current challenge: <strong>{challenge.title}</strong>. To pick a different one, use "Start over".
+          </p>
+        ) : (
+          <fieldset className="question challenge-choice">
+            <legend className="question-prompt">Choose a challenge</legend>
+            <div className="challenge-options">
+              {CHALLENGES.map((c) => (
+                <label key={c.id} className="challenge-option">
+                  <input
+                    type="radio"
+                    name="challenge"
+                    value={c.id}
+                    checked={c.id === challenge.id}
+                    onChange={() => onChallengeChange(c.id)}
+                  />
+                  <span className="challenge-card">
+                    <span className="challenge-card__title">{c.title}</span>
+                    <span className="challenge-card__text">{c.scenario}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <fieldset className="question welcome-confidence">
           <legend className="question-prompt">

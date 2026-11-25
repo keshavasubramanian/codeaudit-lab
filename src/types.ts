@@ -16,6 +16,8 @@ export interface ReflectionAnswers {
 
 export interface SessionState {
   step: StepId;
+  /** Which challenge in CHALLENGES this session is about; fixed once the audit starts. */
+  challengeId: string;
   suspiciousLines: number[];
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
   revealedHints: boolean[];
@@ -37,6 +39,7 @@ export const emptyIssueEntry: IssueEntry = { problem: "", explanation: "", fix: 
 
 export const initialSessionState: SessionState = {
   step: "welcome",
+  challengeId: "rsvp",
   suspiciousLines: [],
   issueEntries: [emptyIssueEntry, emptyIssueEntry, emptyIssueEntry],
   revealedHints: [false, false, false],

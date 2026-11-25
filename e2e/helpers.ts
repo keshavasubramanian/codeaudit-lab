@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 export const STORAGE_KEY = 'codeaudit-lab-session-v1'
 export const NOTE = 'Duplicate check keeps the latest request, not the earliest.'
 export const FIXED_CODE = readFileSync(new URL('../python/fixed.py', import.meta.url), 'utf8')
+export const BILL_FIXED_CODE = readFileSync(new URL('../python/bill_fixed.py', import.meta.url), 'utf8')
+export const GRADES_FIXED_CODE = readFileSync(new URL('../python/grades_fixed.py', import.meta.url), 'utf8')
 
 /** The only place that knows how the fix-lab editor is built (textarea today, CodeMirror later). */
 function editorRoot(page: Page): Locator {
@@ -35,14 +37,20 @@ export async function getEditorCode(page: Page): Promise<string> {
   return (await content.count()) ? content.innerText() : root.innerText()
 }
 
-export async function startAudit(page: Page): Promise<void> {
+/** Welcome page: select a challenge card by its title (RSVP is the default). */
+export async function pickChallenge(page: Page, title: string): Promise<void> {
+  await page.getByRole('radio', { name: title }).check()
+}
+
+export async function startAudit(page: Page, challengeTitle?: string): Promise<void> {
   await page.goto('/')
+  if (challengeTitle) await pickChallenge(page, challengeTitle)
   await page.getByRole('button', { name: 'Start Code Audit' }).click()
   await expect(page.getByRole('heading', { name: /Audit the AI/ })).toBeVisible()
 }
 
-export async function fillAudit(page: Page, note = NOTE): Promise<void> {
-  await page.getByRole('button', { name: 'Flag line 18' }).click()
+export async function fillAudit(page: Page, note = NOTE, line = 18): Promise<void> {
+  await page.getByRole('button', { name: `Flag line ${line}` }).click()
   await page.getByPlaceholder('What looks wrong, and on which line?').first().fill(note)
 }
 

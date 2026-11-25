@@ -1,11 +1,12 @@
 import { useMemo } from "react";
-import { ANSWER_KEY, CODE_LINES, CORRECTED_CODE } from "../data/challenge";
+import type { Challenge } from "../data/challenge";
 import { diffLines } from "../lib/diff";
 import type { IssueEntry, SessionState } from "../types";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import { FixLab } from "./FixLab";
 
 interface GuidedReviewProps {
+  challenge: Challenge;
   suspiciousLines: number[];
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
   fixCode: string | null;
@@ -31,12 +32,15 @@ function MiniDiff({ removed, added }: { removed: string; added: string }) {
   );
 }
 
-export function GuidedReview({ suspiciousLines, issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
+export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
   const loggedFindings = issueEntries
     .map((entry, i) => ({ entry, n: i + 1 }))
     .filter(({ entry }) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim());
-  const { perIssue, unmatched } = matchFlaggedLines(suspiciousLines);
-  const fullDiff = useMemo(() => diffLines(CODE_LINES, CORRECTED_CODE.split("\n")), []);
+  const { perIssue, unmatched } = matchFlaggedLines(suspiciousLines, challenge.answerKey);
+  const fullDiff = useMemo(
+    () => diffLines(challenge.codeLines, challenge.correctedCode.split("\n")),
+    [challenge],
+  );
 
   return (
     <section className="review">
@@ -73,7 +77,7 @@ export function GuidedReview({ suspiciousLines, issueEntries, fixCode, onFixCode
               Also flagged: {unmatched.join(", ")} — worth a second look, but not one of the three planted issues.
             </p>
           )}
-          {ANSWER_KEY.map((issue, i) => (
+          {challenge.answerKey.map((issue, i) => (
             <article className="sheet answer" key={issue.id}>
               <p className="answer-num">{String(i + 1).padStart(2, "0")}</p>
               <h2>{issue.title.replace(/^Issue \d+ — /, "")}</h2>
@@ -92,12 +96,12 @@ export function GuidedReview({ suspiciousLines, issueEntries, fixCode, onFixCode
         </div>
       </div>
 
-      <FixLab code={fixCode} onCodeChange={onFixCodeChange} onResult={onFixResult} />
+      <FixLab challenge={challenge} code={fixCode} onCodeChange={onFixCodeChange} onResult={onFixResult} />
 
       <section className="sheet full-diff">
         <div className="printout-head">
           <span className="kicker kicker--plain">✱ Before → after</span>
-          <span className="kicker kicker--plain">allocate_event_spots.py</span>
+          <span className="kicker kicker--plain">{challenge.functionName}.py</span>
         </div>
         <div className="diff" role="table" aria-label="Line diff of the original and corrected function">
           {fullDiff.map((line, i) => (

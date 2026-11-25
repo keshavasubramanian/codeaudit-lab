@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { CODE_LINES, HINTS, REQUIREMENTS } from "../data/challenge";
+import type { Challenge } from "../data/challenge";
 import type { IssueEntry } from "../types";
 import { AuditTimer } from "./AuditTimer";
 
 interface CodeAuditProps {
+  challenge: Challenge;
   startedAt: string | null;
   suspiciousLines: number[];
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
@@ -20,7 +21,17 @@ const FIELDS: { key: keyof IssueEntry; label: string; placeholder: string }[] = 
   { key: "fix", label: "Proposed fix", placeholder: "How would you change the code?" },
 ];
 
+/** Renders a string where `backtick` spans are code. */
+function InlineCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("`").map((part, i) => (i % 2 === 1 ? <code key={i}>{part}</code> : part))}
+    </>
+  );
+}
+
 export function CodeAudit({
+  challenge,
   startedAt,
   suspiciousLines,
   issueEntries,
@@ -57,7 +68,7 @@ export function CodeAudit({
       <div className="sheet requirements">
         <p className="kicker">✱ Requirements</p>
         <ol className="req-list">
-          {REQUIREMENTS.map((req, i) => (
+          {challenge.requirements.map((req, i) => (
             <li key={i}>
               <span className="req-num">{String(i + 1).padStart(2, "0")}</span>
               <span>{req}</span>
@@ -65,9 +76,7 @@ export function CodeAudit({
           ))}
         </ol>
         <p className="assumptions">
-          Inputs: <code>capacity</code> is an integer; <code>requests</code> is a list of{" "}
-          <code>(student_id, timestamp)</code> tuples with string IDs and non-negative integer
-          timestamps.
+          Inputs: <InlineCode text={challenge.inputsNote} />
         </p>
       </div>
 
@@ -75,10 +84,10 @@ export function CodeAudit({
         <figure className="sheet printout">
           <div className="printout-head">
             <span className="kicker kicker--plain">✱ AI draft · unreviewed</span>
-            <span className="kicker kicker--plain">allocate_event_spots.py</span>
+            <span className="kicker kicker--plain">{challenge.functionName}.py</span>
           </div>
           <div className="printout-body" role="group" aria-label="Python code under review. Line number buttons flag a line.">
-            {CODE_LINES.map((line, i) => {
+            {challenge.codeLines.map((line, i) => {
               const n = i + 1;
               const isFlagged = suspiciousLines.includes(n);
               return (
@@ -133,7 +142,7 @@ export function CodeAudit({
           <div className="hints">
             <p className="kicker">✱ Stuck? Optional hints</p>
             <ul>
-              {HINTS.map((hint, i) => (
+              {challenge.hints.map((hint, i) => (
                 <li key={i}>
                   {revealedHints[i] ? (
                     <p className="hint-text">
