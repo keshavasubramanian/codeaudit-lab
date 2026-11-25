@@ -123,6 +123,9 @@ function App() {
         {session.step === "review" && (
           <GuidedReview
             issueEntries={session.issueEntries}
+            fixCode={session.fixCode}
+            onFixCodeChange={(fixCode) => updateSession({ fixCode })}
+            onFixResult={(fixResult) => updateSession({ fixResult })}
             onBack={handleBackToAudit}
             onContinue={handleReviewContinue}
           />

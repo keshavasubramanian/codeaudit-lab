@@ -19,7 +19,7 @@ affiliated with or endorsed by ASU.
 - Five reflection questions (free text + 1–5 usefulness scale)
 - Completion screen with "Copy feedback summary" and "Reset session"
 - Facilitator panel (schedule, ground rules, Socratic questions, answer key, feedback-collection note), hidden from the main student flow behind a toggle
-- All progress persisted to `localStorage` only; no accounts, no analytics, no network calls
+- All progress persisted to `localStorage` only; no accounts, no analytics, no server. (The one network request is the optional Python download described below.)
 - Python reference implementations (flawed + fixed) with an automated `pytest` suite
 
 **Implemented in the redesign (branch `redesign`):**
@@ -28,14 +28,23 @@ affiliated with or endorsed by ASU.
 - The intro was designed as a HyperFrames composition in `videos/codeaudit-intro/` (passes `hyperframes check` with no errors) and ported to `src/components/Intro.tsx` with the same timeline
 - Two-column audit (code stays in view while you write notes), flagged lines get a wavy red underline, real line-by-line red/green diff in the Guided Review
 
+**Implemented: "Fix it, then run the tests" (in-browser Python):**
+- Optional panel on the Guided Review page: the student edits the AI draft and runs 8 checks against it. Each check is tagged with the issue it proves (negative capacity, dedupe-before-sort, quadratic lookups), and failures show the expected vs actual output
+- Python runs in the browser with [Pyodide](https://pyodide.org) 0.27.7 (CPython compiled to WebAssembly) inside a Web Worker, so the page never freezes. Student code gets an 8 s limit; an infinite loop is stopped and the next run starts a fresh worker
+- Pyodide (~10 MB) is downloaded from the jsDelivr CDN only when the student first clicks "Run tests". The student's code is never uploaded; it runs on their device
+- The speed check times the student's code against a known-good reference *on the same machine*, so a slow laptop doesn't fail a correct answer
+- The checks live in `src/lab/harness.py`; `python/tests/test_harness.py` verifies offline that the flawed code fails exactly one check per issue and the fixed code passes all 8
+- The latest score is saved with the session and appears in the copyable feedback summary
+
 **Not implemented / not done yet:**
+- The fix-and-test panel has not been tried by any student yet; no data on whether it improves learning
+- Screen-reader behaviour of the test results (an `aria-live` region) has not been tested with a real screen reader
 - No MP4 of the intro has been rendered (the composition can be rendered with `npx hyperframes render`, see below)
 - Reduced-motion behavior was not tested in a browser (code path only)
 
 **Not implemented (explicitly out of scope for Version One):**
 - No backend, authentication, or database
 - No live AI API integration — the "AI-assisted" framing is fictional scenario text only
-- No deployment has been performed; see "Deploying" below for how you'd do it yourself
 - No clickable-line → auto-fill-issue-card linking (lines can be flagged, but flagging is independent of the text findings, per the spec's priority on the text-entry workflow)
 
 ## Running the app locally
@@ -77,8 +86,9 @@ python3 -m pytest tests/ -v
 
 ## What was actually executed (as of this build)
 
-- `npm run build` — succeeded, no TypeScript errors, output bundle ~75 KB gzipped.
-- `python3 -m pytest python/tests -v` — **15 passed, 0 failed**.
+- `npm run build` — succeeded, no TypeScript errors, main bundle ~109 KB gzipped (most of it GSAP and React) plus a 5.5 KB worker file; Pyodide is not bundled.
+- `python3 -m pytest python/tests -v` — **19 passed, 0 failed** (15 challenge tests + 4 harness tests).
+- Fix-and-test panel, checked by hand in a desktop and a 375 px-wide browser preview: the AI draft scores 5/8, fixing only negative capacity gives 6/8, the full fix gives 8/8, a syntax error is reported, an infinite loop is stopped after 8 s and the next run recovers.
 - Manually walked the full student flow (Welcome → Audit → flag a line → fill an
   issue → reveal a hint → submit → Guided Review → Reflection → Finish →
   Completion → Copy feedback summary → Reset session) in a browser preview; all
@@ -104,9 +114,9 @@ node ../../.claude/skills/hyperframes/scripts/plugin-cli.mjs render --quality de
 
 Set `HYPERFRAMES_NO_TELEMETRY=1` to turn off the CLI's usage telemetry.
 
-## Deploying (not yet done)
+## Deploying
 
-No deployment has been performed. To put this online yourself:
+The app is deployed on Vercel at https://codeaudit-lab.vercel.app/. Check the live site to see which version it is running; the fix-and-test panel goes live only after the next deploy. To deploy your own copy:
 
 **Vercel**
 ```bash
@@ -122,8 +132,6 @@ netlify deploy --build
 ```
 Build command: `npm run build`, publish directory: `dist`.
 
-Either way, you'll get a shareable public URL after you run the command and
-follow its prompts — this document does not claim one already exists.
 
 ## Project structure
 
@@ -133,12 +141,14 @@ codeaudit-lab/
 │   ├── components/      # Welcome, CodeAudit, GuidedReview, Reflection, Completion, FacilitatorPanel, StepProgress
 │   ├── data/             # challenge.ts (code + answer key), facilitator.ts
 │   ├── hooks/            # useSessionState.ts (localStorage-backed state)
+│   ├── lab/              # harness.py (browser test checks), pyodide.worker.ts, runner.ts
+│   ├── lib/              # diff.ts, sfx.ts
 │   ├── types.ts
 │   ├── App.tsx
 │   └── App.css / index.css
 ├── python/
 │   ├── flawed.py
 │   ├── fixed.py
-│   └── tests/test_allocate_event_spots.py
+│   └── tests/            # test_allocate_event_spots.py, test_harness.py
 └── README.md
 ```

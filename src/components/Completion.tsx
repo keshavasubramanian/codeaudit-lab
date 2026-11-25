@@ -16,6 +16,12 @@ function buildSummary(session: SessionState): string {
     }
   });
   lines.push("");
+  lines.push(
+    session.fixResult
+      ? `Fix-and-test (optional): ${session.fixResult.passed} of ${session.fixResult.total} checks passed on your last run`
+      : "Fix-and-test (optional): not run",
+  );
+  lines.push("");
   lines.push("Reflection:");
   lines.push(`  Most surprising issue: ${session.reflection.surprise || "(no answer)"}`);
   lines.push(`  Next question to ask: ${session.reflection.nextQuestion || "(no answer)"}`);
@@ -92,6 +98,10 @@ export function Completion({
             <li>No analytics code runs on this page.</li>
             <li>Your responses are saved in this browser's local storage, not on a server.</li>
             <li>Nothing here is automatically sent to the project creator or anyone else.</li>
+            <li>
+              If you used "Run tests", your browser downloaded Python (Pyodide) from the jsDelivr CDN. Your code ran
+              on your device and was not uploaded.
+            </li>
           </ul>
         </aside>
       </div>

@@ -1,10 +1,14 @@
 import { useMemo } from "react";
 import { ANSWER_KEY, CODE_LINES, CORRECTED_CODE } from "../data/challenge";
 import { diffLines } from "../lib/diff";
-import type { IssueEntry } from "../types";
+import type { IssueEntry, SessionState } from "../types";
+import { FixLab } from "./FixLab";
 
 interface GuidedReviewProps {
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
+  fixCode: string | null;
+  onFixCodeChange: (code: string | null) => void;
+  onFixResult: (result: SessionState["fixResult"]) => void;
   onBack: () => void;
   onContinue: () => void;
 }
@@ -25,7 +29,7 @@ function MiniDiff({ removed, added }: { removed: string; added: string }) {
   );
 }
 
-export function GuidedReview({ issueEntries, onBack, onContinue }: GuidedReviewProps) {
+export function GuidedReview({ issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
   const loggedFindings = issueEntries
     .map((entry, i) => ({ entry, n: i + 1 }))
     .filter(({ entry }) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim());
@@ -73,6 +77,8 @@ export function GuidedReview({ issueEntries, onBack, onContinue }: GuidedReviewP
           ))}
         </div>
       </div>
+
+      <FixLab code={fixCode} onCodeChange={onFixCodeChange} onResult={onFixResult} />
 
       <section className="sheet full-diff">
         <div className="printout-head">

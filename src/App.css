@@ -58,6 +58,12 @@
   text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 4px;
 }
 .btn--text:hover { text-decoration-color: var(--pen); }
+.btn:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
 
 .form-warning { color: var(--pen); font-weight: 700; font-size: 0.9rem; margin: 1rem 0 0; }
 
@@ -198,6 +204,40 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 .diff-line.is-del code { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--pen) 45%, transparent); }
 .diff-line.is-add { background: var(--fix-wash); }
 .diff-line.is-add .diff-sign, .diff-line.is-add code { color: var(--fix); }
+
+/* Fix-and-test panel */
+.fixlab { margin-top: 1.75rem; padding: 0; overflow: hidden; }
+.fixlab-body { padding: clamp(1.1rem, 3vw, 1.75rem); }
+.fixlab h2 { font-size: 1.7rem; margin: 0 0 0.4rem; line-height: 1.15; }
+.fixlab-editor {
+  display: block; width: 100%; height: 26rem; margin-top: 1rem; resize: vertical;
+  font: 400 0.82rem/1.7 var(--mono); color: var(--ink); background: var(--tile);
+  border: 1px solid var(--hairline-strong); border-radius: 8px; padding: 0.75rem 1rem;
+  tab-size: 4; white-space: pre; overflow: auto;
+}
+.fixlab-editor:focus { outline: 2px solid var(--pen); outline-offset: 2px; }
+.fixlab-actions { margin-top: 1rem; }
+.fixlab-results:empty { display: none; }
+.fixlab-results { margin-top: 1.25rem; }
+.fixlab-stale { margin: 0 0 0.75rem; font-style: italic; }
+.fixlab-error { color: var(--pen); font: 400 0.85rem/1.5 var(--mono); margin: 0; white-space: pre-wrap; }
+.fixlab-score { font: 600 1.35rem/1.2 var(--serif); margin: 0 0 0.75rem; }
+.fixlab-score.is-all { color: var(--fix); }
+.fixlab-checks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.fixlab-checks li { display: flex; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--hairline); font-size: 0.95rem; }
+.fixlab-mark { flex: 0 0 1.2rem; font-weight: 700; text-align: center; }
+.is-pass .fixlab-mark { color: var(--fix); }
+.is-fail .fixlab-mark { color: var(--pen); }
+.fixlab-label { min-width: 0; }
+.fixlab-issue {
+  display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px;
+  font: 400 0.7rem/1.4 var(--mono); color: var(--pen); background: var(--pen-wash); vertical-align: 0.1em;
+}
+.is-pass .fixlab-issue { color: var(--fix); background: var(--fix-wash); }
+.fixlab-detail {
+  display: block; margin-top: 0.3rem; font: 400 0.78rem/1.5 var(--mono); color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
 
 .full-diff { margin-top: 1.75rem; padding: 0; overflow: hidden; }
 .full-diff .diff { padding: 0.75rem 0; }

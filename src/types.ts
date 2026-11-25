@@ -20,6 +20,10 @@ export interface SessionState {
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
   revealedHints: boolean[];
   reflection: ReflectionAnswers;
+  /** The student's edited code in the fix-and-test panel; null means untouched. */
+  fixCode: string | null;
+  /** Outcome of their latest test run, for the final summary. */
+  fixResult: { passed: number; total: number } | null;
   startedAt: string | null;
   completedAt: string | null;
 }
@@ -38,6 +42,8 @@ export const initialSessionState: SessionState = {
     usefulness: null,
     wouldUseAgain: "",
   },
+  fixCode: null,
+  fixResult: null,
   startedAt: null,
   completedAt: null,
 };
