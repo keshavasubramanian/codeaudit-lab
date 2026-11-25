@@ -27,7 +27,7 @@ test('happy path to Completion includes the student note in the summary', async 
   await submitAudit(page)
   await toReflection(page)
   await page.getByLabel(/Which issue surprised you most/).fill('The dedupe order.')
-  await page.getByRole('radio', { name: '4' }).check()
+  await page.getByRole('group', { name: /how useful was this activity/ }).getByRole('radio', { name: '4' }).check()
   await finishSession(page)
   const summary = page.getByLabel('Feedback summary text')
   await expect(summary).toHaveValue(new RegExp(NOTE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
