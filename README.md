@@ -49,12 +49,26 @@ See "Not implemented / not done yet" below.
 **Implemented: "Fix it, then run the tests" (in-browser Python):**
 - Optional panel on the Guided Review page: the student edits the AI draft and runs 8 checks against it. Each check is tagged with the issue it proves (negative capacity, dedupe-before-sort, quadratic lookups), and failures show the expected vs actual output
 - Python runs in the browser with [Pyodide](https://pyodide.org) 0.27.7 (CPython compiled to WebAssembly) inside a Web Worker, so the page never freezes. Student code gets an 8 s limit; an infinite loop is stopped and the next run starts a fresh worker
-- Pyodide (~10 MB) is downloaded from the jsDelivr CDN only when the student first clicks "Run tests". The student's code is never uploaded; it runs on their device
+- Pyodide (~10 MB) is self-hosted: installed from npm, copied to `public/pyodide/0.27.7/` by `scripts/copy-pyodide.mjs` before `dev`/`build`, and downloaded from this same site only when the student first clicks "Run tests". No third-party CDN. The student's code is never uploaded; it runs on their device
 - The speed check times the student's code against a known-good reference *on the same machine*, so a slow laptop doesn't fail a correct answer
-- The checks live in `src/lab/harness.py`; `python/tests/test_harness.py` verifies offline that the flawed code fails exactly one check per issue and the fixed code passes all 8
+- The checks live in `src/lab/harness.py` (one set per challenge); `python/tests/test_harness.py` verifies offline, for every challenge, that the flawed code fails exactly one check per issue and the fixed code passes all 8
 - The latest score is saved with the session and appears in the copyable feedback summary
 
+**Implemented (Nov. 25, 2026 — "production hardening" round, built by parallel subagents and merged/verified by hand):**
+- **Three challenges**, chosen on Welcome before starting: event RSVP allocation (original), splitting a shared bill (empty list, tip charged on tax, float-cents truncation), and a late-penalised grade average (divide-by-zero after drop, drop-before-penalty ordering, mutating the caller's data). Switching mid-way is only via "Start over"
+- **30-minute advisory timer** on the Code Audit page, counted from "Start" (`AUDIT_TIMER_MINUTES` in `src/lib/auditTimer.ts`). Never blocks or submits; screen-reader announcements at 10/5/1 min and time up; Hide/Show toggle
+- **Learning feedback:** Guided Review shows which flagged lines matched each planted issue and lists other flagged lines neutrally (no score). "Continue where you left off" / "Start over" on Welcome. Optional 1–5 confidence question before (Welcome) and after (Reflection), shown as "before → after" in the summary
+- **CodeMirror 6 editor** in the fix-and-test panel (lazy-loaded; syntax colours from the theme tokens; Tab deliberately not captured so keyboard users can leave; Ctrl/Cmd+] indents; plain textarea fallback)
+- **"Click to begin" start card** before the intro, so browsers allow sound; "Begin without sound" option; reduced-motion visitors skip it. Replay intro goes straight to the animation
+- **Accessibility:** removed opacity that pushed small labels below WCAG AA (computed ratios now ≥ 4.5:1 in both themes), visible focus ring on text areas. Not tested with a real screen reader
+- **Security headers** in `vercel.json`: strict Content-Security-Policy (`'self'` only, plus `'wasm-unsafe-eval'` for Pyodide and inline styles), nosniff, referrer and permissions policies, frame blocking, long caching for hashed assets and the versioned Pyodide folder. Checked locally with the same headers in headless Chrome; **not yet checked on the live Vercel site**
+- **Automated tests:** 80 pytest tests and 20 Playwright end-to-end tests (full flow, answer-key gating, reload, reset, start card, every challenge's fix panel, no sideways scrolling at 375 px on every step). Run with `npm run test:e2e` (uses installed Google Chrome locally)
+- **CI (written, not yet run):** `.github/workflows/ci.yml` runs lint, build, pytest and Playwright. The repo has no GitHub remote yet, so it has never run
+
 **Not implemented / not done yet:**
+- No student has used any of this yet; no data on learning outcomes, timer usefulness, or confidence change
+- Error reporting and an instructor dashboard: **planned only**, both need a decision on privacy and a backend or outside service
+- The facilitator's Socratic questions are still written around the RSVP challenge
 - The fix-and-test panel has not been tried by any student yet; no data on whether it improves learning
 - Screen-reader behaviour of the test results (an `aria-live` region) has not been tested with a real screen reader
 - No MP4 of the intro has been rendered (the composition can be rendered with `npx hyperframes render`, see below)
@@ -69,7 +83,14 @@ See "Not implemented / not done yet" below.
 
 ```bash
 npm install
-npm run dev
+npm run dev        # also copies the Pyodide runtime into public/pyodide/
+```
+
+Tests:
+
+```bash
+npm run test:e2e   # Playwright, uses your installed Google Chrome
+cd python && python3 -m pytest -q
 ```
 
 Then open the URL Vite prints (typically `http://localhost:5173`).
@@ -104,16 +125,14 @@ python3 -m pytest tests/ -v
 
 ## What was actually executed (as of this build)
 
-- `npm run build` — succeeded, no TypeScript errors, main bundle ~109 KB gzipped (most of it GSAP and React) plus a 5.5 KB worker file; Pyodide is not bundled.
-- `python3 -m pytest python/tests -v` — **19 passed, 0 failed** (15 challenge tests + 4 harness tests).
+- Latest round (Nov. 25, 2026): `npm run build` and `npm run lint` clean; `pytest` **80 passed**; `npx playwright test` **20 passed**. Main bundle ~112 KB gzipped; the CodeMirror editor is a separate ~125 KB gzipped chunk loaded only on Guided Review; Pyodide (~15 MB on disk) loads only on "Run tests".
+- Earlier: `npm run build` — main bundle ~109 KB gzipped; `pytest` 19 passed.
 - Fix-and-test panel, checked by hand in a desktop and a 375 px-wide browser preview: the AI draft scores 5/8, fixing only negative capacity gives 6/8, the full fix gives 8/8, a syntax error is reported, an infinite loop is stopped after 8 s and the next run recovers.
 - Manually walked the full student flow (Welcome → Audit → flag a line → fill an
   issue → reveal a hint → submit → Guided Review → Reflection → Finish →
   Completion → Copy feedback summary → Reset session) in a browser preview; all
   controls worked and reset correctly returned to Welcome.
-- No automated end-to-end (e.g. Playwright) tests were written for Version One —
-  verification was manual, per the "smallest complete, usable prototype first"
-  priority in the spec.
+- Version One had no automated end-to-end tests; Playwright tests were added later (see above).
 
 No usage data, participant responses, or evaluation metrics have been collected
 or fabricated — this README only reports what was run during development, not

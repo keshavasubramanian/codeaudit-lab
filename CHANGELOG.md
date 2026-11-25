@@ -2,6 +2,21 @@
 
 Each entry says what changed and **why**. Nothing here reports results from real students; none have used the app yet.
 
+## 2026-11-25 — Production hardening round (not yet deployed)
+
+**What (implemented, on branch `integrate/wave1`):** three challenges (RSVP, shared bill, grade average) with a chooser; 30-minute advisory audit timer; flagged-line feedback, resume, before/after confidence question; CodeMirror editor; click-to-begin start card for reliable sound; contrast and focus fixes; self-hosted Pyodide (no CDN) and strict security headers; 20 Playwright tests and a CI workflow (written, not yet run). Also fixed: phone-width sideways scrolling on the review page (an older bug), and a new bug where answering the confidence question hid "Start Code Audit".
+
+**Why:**
+1. *Reliability:* the fix-and-test panel depended on a third-party CDN that campus networks may block; Python is now served by the app itself.
+2. *Safety:* security headers limit what the page can load or be embedded in.
+3. *Confidence in changes:* automated browser tests replace manual click-throughs, and caught two real bugs during integration.
+4. *Learning:* more challenges and line-level feedback give students more practice and more specific feedback; the confidence question gives a simple, honest before/after signal to collect once real students try it.
+5. *Pacing:* a visible but non-blocking timer matches the "about 30 minutes" promise on the Welcome page.
+
+**How:** six subagents worked in parallel, each in its own git worktree and branch, then a seventh added challenges on top of the merged result. Every branch was merged, re-tested and checked in a browser by hand.
+
+**Known limits:** no student has used any of it; headers not yet checked on Vercel; CI never run (no GitHub remote); no screen-reader testing; Safari/Firefox/real phones untested.
+
 ## 2026-11-24 — In-browser "Fix it, then run the tests" panel
 
 **What (implemented, deployed to https://codeaudit-lab.vercel.app/):**
