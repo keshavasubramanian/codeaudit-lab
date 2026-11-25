@@ -31,3 +31,6 @@ __pycache__/
 # HyperFrames working artifacts (snapshots, check reports)
 videos/*/.hyperframes/
 videos/*/renders/
+
+# Pyodide runtime copied from node_modules by scripts/copy-pyodide.mjs
+public/pyodide/

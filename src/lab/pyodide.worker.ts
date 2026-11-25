@@ -4,7 +4,8 @@
 import harnessSource from "./harness.py?raw";
 
 export const PYODIDE_VERSION = "0.27.7";
-const INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
+// Self-hosted: public/pyodide/ is filled from the npm package by scripts/copy-pyodide.mjs.
+const INDEX_URL = `${self.location.origin}${import.meta.env.BASE_URL}pyodide/`;
 
 interface Pyodide {
   runPython(code: string): unknown;
@@ -27,7 +28,7 @@ let ready: Promise<Pyodide> | null = null;
 function loadOnce(): Promise<Pyodide> {
   ready ??= (async () => {
     worker.postMessage({ type: "status", status: "loading" });
-    // Loaded from the CDN at run time (about 10 MB, cached by the browser after the first visit).
+    // Fetched from this same site at run time (about 10 MB, cached by the browser after the first visit).
     const mod = await import(/* @vite-ignore */ `${INDEX_URL}pyodide.mjs`);
     const py: Pyodide = await mod.loadPyodide({ indexURL: INDEX_URL });
     py.runPython(harnessSource);

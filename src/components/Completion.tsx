@@ -99,8 +99,8 @@ export function Completion({
             <li>Your responses are saved in this browser's local storage, not on a server.</li>
             <li>Nothing here is automatically sent to the project creator or anyone else.</li>
             <li>
-              If you used "Run tests", your browser downloaded Python (Pyodide) from the jsDelivr CDN. Your code ran
-              on your device and was not uploaded.
+              If you used "Run tests", your browser downloaded Python (Pyodide) from this same site, not a third party. Your
+              code ran on your device and was not uploaded.
             </li>
           </ul>
         </aside>

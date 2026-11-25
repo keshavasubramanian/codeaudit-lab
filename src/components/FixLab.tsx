@@ -66,7 +66,7 @@ export function FixLab({ code, onCodeChange, onResult }: FixLabProps) {
         <h2 id="fixlab-title">Fix it, then run the tests.</h2>
         <p className="muted">
           Edit the AI draft below and run 8 checks against it. The Python runs inside your browser; your code isn't
-          sent anywhere. The first run downloads Python (about 10&nbsp;MB), so it takes a few seconds.
+          sent anywhere. The first run downloads Python (about 10&nbsp;MB) from this same site, so it takes a few seconds.
         </p>
 
         <label className="sr-only" htmlFor="fixlab-editor">Python code for allocate_event_spots</label>
