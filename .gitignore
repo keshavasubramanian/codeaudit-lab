@@ -31,3 +31,7 @@ __pycache__/
 # HyperFrames working artifacts (snapshots, check reports)
 videos/*/.hyperframes/
 videos/*/renders/
+
+# Playwright
+playwright-report/
+test-results/
