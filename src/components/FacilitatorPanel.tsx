@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ANSWER_KEY } from "../data/challenge";
-import { FEEDBACK_COLLECTION_NOTE, GROUND_RULES, SCHEDULE, SOCRATIC_QUESTIONS } from "../data/facilitator";
+import { FEEDBACK_COLLECTION_NOTE, FIX_LAB_NOTE, GROUND_RULES, SCHEDULE, SOCRATIC_QUESTIONS } from "../data/facilitator";
 
 export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boolean }) {
   const [open, setOpen] = useState(false);
@@ -61,6 +61,9 @@ export function FacilitatorPanel({ answerKeyUnlocked }: { answerKeyUnlocked: boo
 
           <h2>Collecting feedback</h2>
           <p>{FEEDBACK_COLLECTION_NOTE}</p>
+
+          <h2>The optional "Run tests" panel</h2>
+          <p>{FIX_LAB_NOTE}</p>
         </div>
       )}
     </div>

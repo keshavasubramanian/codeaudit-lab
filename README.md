@@ -7,6 +7,24 @@ see a guided reveal of the real issues and reflect on what they learned.
 This is an **educational exercise prototype**, not a graded assessment and not
 affiliated with or endorsed by ASU.
 
+## Why the fix-and-test panel exists
+
+**The gap it closes (implemented):** before this change a student could only *write opinions* about the
+AI draft and then read the answer key. Nothing let them check a fix. In real work, the habit that
+separates reviewing AI code from trusting it is *verification*: change the code, run the tests, read the
+failures. The panel lets a student try a fix and see which of the three defects is still failing.
+
+**Why in the browser (design decision):** the app has no backend, login or paid AI API, and student code
+should not leave their device. Running Python locally (Pyodide, in a Web Worker) keeps that privacy story
+and costs nothing to run.
+
+**Context (planned, not done):** this was built while preparing to enter the optional EDU.FYI / AWS
+Problem Solvers Program via the HDA 294 submission (deadline Sunday, Nov. 29, 2026). Nothing has been
+submitted yet, and no outcome is implied.
+
+**What is NOT shown:** that the panel improves learning. That is a hypothesis; no student has used it yet.
+See "Not implemented / not done yet" below.
+
 ## Status: implemented vs. planned
 
 **Implemented in this prototype:**

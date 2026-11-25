@@ -1,7 +1,7 @@
 export const SCHEDULE: { time: string; activity: string }[] = [
   { time: "0:00 – 3:00", activity: "Welcome & framing: explain this is practice, not a test." },
   { time: "3:00 – 15:00", activity: "Code Audit: participants read the flawed function and log issues." },
-  { time: "15:00 – 23:00", activity: "Guided Review: reveal the three intentional issues together." },
+  { time: "15:00 – 23:00", activity: "Guided Review: reveal the three intentional issues together. Optional: participants edit the draft in \"Fix it, then run the tests\" (time not yet measured with real participants)." },
   { time: "23:00 – 28:00", activity: "Reflection: participants answer the five reflection prompts." },
   { time: "28:00 – 30:00", activity: "Wrap-up: optional group discussion, completion screen." },
 ];
@@ -20,6 +20,7 @@ export const SOCRATIC_QUESTIONS: string[] = [
   "What assumptions is this code making about its inputs that aren't stated anywhere?",
   "How would you convince a teammate this code is correct, beyond 'it looks fine'?",
   "What's the smallest input that could break this function?",
+  "Which test would you write to prove your fix works, and which one would you want to see fail first?",
 ];
 
 export const FEEDBACK_COLLECTION_NOTE =
@@ -27,3 +28,9 @@ export const FEEDBACK_COLLECTION_NOTE =
   "If you want to collect voluntary, anonymous observations for your own project write-up, ask participants to use " +
   "the 'Copy feedback summary' button at the end and paste it into a shared anonymous form (e.g. a Google Form with " +
   "no email collection) only if they choose to. Never require it, and never collect names or identifying details.";
+
+export const FIX_LAB_NOTE =
+  "The optional \"Run tests\" panel runs Python in the participant's own browser. On first use it downloads " +
+  "Pyodide (about 10 MB) from the jsDelivr CDN, so it needs internet access to cdn.jsdelivr.net; school or " +
+  "lab networks that block it will show an error, and the rest of the exercise still works. Participants' " +
+  "code is never uploaded.";

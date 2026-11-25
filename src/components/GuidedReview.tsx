@@ -42,7 +42,8 @@ export function GuidedReview({ issueEntries, fixCode, onFixCodeChange, onFixResu
         <h1>What the red pen found.</h1>
         <p className="lead">
           The draft has three intentional issues. Compare them with your notes — this is feedback
-          for building a review habit, not a measurement of your ability.
+          for building a review habit, not a measurement of your ability. Further down, you can
+          try your own fix and run real tests against it.
         </p>
       </header>
 
