@@ -203,7 +203,7 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 .your-note p { margin: 0 0 0.35rem; }
 .your-note-num { font: 400 0.7rem/1 var(--mono) !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 0.5rem !important; }
 
-.answers { display: grid; gap: 1.25rem; }
+.answers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .answer h2 { font-size: 1.7rem; margin: 0 0 0.6rem; line-height: 1.15; }
 .answer-num { font: 400 0.75rem/1 var(--mono); color: var(--pen); letter-spacing: 0.12em; margin: 0 0 0.5rem; }
 .answer-fix { margin: 1rem 0 0; font-size: 0.95rem; }
@@ -373,7 +373,7 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 /* ============ Responsive ============ */
 
 @media (max-width: 960px) {
-  .audit-grid, .review-grid, .completion-grid { grid-template-columns: 1fr; }
+  .audit-grid, .review-grid, .completion-grid { grid-template-columns: minmax(0, 1fr); }
   .printout, .your-notes { position: static; max-height: none; }
   .printout-body { max-height: 70svh; }
 }

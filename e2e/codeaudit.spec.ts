@@ -19,6 +19,13 @@ test.describe('intro', () => {
   })
 })
 
+test('answering the confidence question keeps "Start Code Audit"', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('radio', { name: '2' }).check()
+  await expect(page.getByRole('button', { name: 'Start Code Audit' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Continue where you left off' })).toHaveCount(0)
+})
+
 test('reduced motion skips the intro', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('button', { name: 'Start Code Audit' })).toBeVisible()
@@ -117,4 +124,22 @@ test('fix-and-test: AI draft scores 5 of 8, corrected code scores 8 of 8', async
   await setEditorCode(page, FIXED_CODE)
   await run.click()
   await expect(score).toHaveText(/8 of 8 checks pass — all three issues fixed\./, { timeout: 60_000 })
+})
+
+test.describe('phone width', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+  for (const step of ['welcome', 'audit', 'review', 'reflection', 'completion']) {
+    test(`${step} page has no sideways scroll at 375 px`, async ({ page }) => {
+      await page.addInitScript(([key, s]) => {
+        if (!sessionStorage.getItem('seeded')) {
+          localStorage.setItem(key, JSON.stringify({ step: s, startedAt: new Date().toISOString(), suspiciousLines: [7, 31] }))
+          sessionStorage.setItem('seeded', '1')
+        }
+      }, [STORAGE_KEY, step])
+      await page.goto('/')
+      await expect(page.locator('h1').first()).toBeVisible()
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+    })
+  }
 })

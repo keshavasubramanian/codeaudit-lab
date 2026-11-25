@@ -62,7 +62,7 @@ export function hasProgress(s: SessionState): boolean {
     s.startedAt !== null ||
     s.suspiciousLines.length > 0 ||
     s.issueEntries.some((e) => e.problem || e.explanation || e.fix) ||
-    s.fixCode !== null ||
-    s.confidenceBefore !== null
+    s.fixCode !== null
   );
+  // confidenceBefore is answered on Welcome before starting, so it is not "progress".
 }
