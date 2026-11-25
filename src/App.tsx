@@ -142,6 +142,7 @@ function App() {
 
         {session.step === "audit" && (
           <CodeAudit
+            startedAt={session.startedAt}
             suspiciousLines={session.suspiciousLines}
             issueEntries={session.issueEntries}
             revealedHints={session.revealedHints}

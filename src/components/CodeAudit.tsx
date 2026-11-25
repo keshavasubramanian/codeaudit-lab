@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { CODE_LINES, HINTS, REQUIREMENTS } from "../data/challenge";
 import type { IssueEntry } from "../types";
+import { AuditTimer } from "./AuditTimer";
 
 interface CodeAuditProps {
+  startedAt: string | null;
   suspiciousLines: number[];
   issueEntries: [IssueEntry, IssueEntry, IssueEntry];
   revealedHints: boolean[];
@@ -19,6 +21,7 @@ const FIELDS: { key: keyof IssueEntry; label: string; placeholder: string }[] = 
 ];
 
 export function CodeAudit({
+  startedAt,
   suspiciousLines,
   issueEntries,
   revealedHints,
@@ -48,6 +51,7 @@ export function CodeAudit({
           Read the requirements, then mark anything in the code that doesn't hold up. Rough notes
           are fine — you'll compare them with a guided review next.
         </p>
+        <AuditTimer startedAt={startedAt} />
       </header>
 
       <div className="sheet requirements">
