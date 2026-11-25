@@ -56,7 +56,7 @@ export function CodeAudit({
   return (
     <section className="audit">
       <header className="page-head">
-        <p className="kicker">✱ Step 2 of 4 · about 12 minutes</p>
+        <p className="kicker">✱ Step 2 of 4 · about 30 minutes</p>
         <h1>Audit the AI's draft.</h1>
         <p className="lead">
           Read the requirements, then mark anything in the code that doesn't hold up. Rough notes
