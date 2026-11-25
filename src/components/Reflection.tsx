@@ -1,7 +1,10 @@
+import { ConfidenceScale } from "./ConfidenceScale";
 import type { ReflectionAnswers } from "../types";
 
 interface ReflectionProps {
   reflection: ReflectionAnswers;
+  confidenceAfter: number | null;
+  onConfidenceChange: (value: number) => void;
   onChange: (field: keyof ReflectionAnswers, value: string | number) => void;
   onBack: () => void;
   onSubmit: () => void;
@@ -15,7 +18,7 @@ const TEXT_QUESTIONS: { n: number; field: TextField; prompt: string }[] = [
   { n: 3, field: "confusing", prompt: "Was anything confusing about the lab?" },
 ];
 
-export function Reflection({ reflection, onChange, onBack, onSubmit }: ReflectionProps) {
+export function Reflection({ reflection, confidenceAfter, onConfidenceChange, onChange, onBack, onSubmit }: ReflectionProps) {
   return (
     <section className="reflection">
       <header className="page-head">
@@ -61,9 +64,16 @@ export function Reflection({ reflection, onChange, onBack, onSubmit }: Reflectio
           </div>
         </fieldset>
 
+        <fieldset className="question">
+          <legend className="question-prompt">
+            <span className="question-num">5</span> How confident are you at spotting bugs in AI-written code? <span className="muted">(optional)</span>
+          </legend>
+          <ConfidenceScale name="confidence-after" value={confidenceAfter} onChange={onConfidenceChange} />
+        </fieldset>
+
         <label className="question">
           <span className="question-prompt">
-            <span className="question-num">5</span> Would you voluntarily use another exercise like
+            <span className="question-num">6</span> Would you voluntarily use another exercise like
             this? Why or why not?
           </span>
           <textarea rows={3} value={reflection.wouldUseAgain} onChange={(e) => onChange("wouldUseAgain", e.target.value)} />

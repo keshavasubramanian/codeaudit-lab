@@ -8,7 +8,7 @@ import { Reflection } from "./components/Reflection";
 import { StepProgress } from "./components/StepProgress";
 import { Welcome } from "./components/Welcome";
 import { useSessionState } from "./hooks/useSessionState";
-import type { IssueEntry, ReflectionAnswers } from "./types";
+import { hasProgress, type IssueEntry, type ReflectionAnswers } from "./types";
 import "./App.css";
 
 const reducedMotion =
@@ -25,6 +25,22 @@ function App() {
 
   function handleStart() {
     updateSession({ step: "audit", startedAt: new Date().toISOString() });
+  }
+
+  function handleGoHome() {
+    if (session.step === "welcome") return;
+    updateSession({ step: "welcome", lastStep: session.step });
+  }
+
+  // Resuming leaves startedAt untouched so the session timer keeps counting from the first start.
+  function handleContinue() {
+    updateSession({ step: session.lastStep ?? (session.completedAt ? "completion" : "audit"), lastStep: null });
+  }
+
+  function handleStartOver() {
+    if (window.confirm("Start over? This clears your flagged lines, notes and answers from this browser.")) {
+      resetSession();
+    }
   }
 
   function handleToggleLine(lineNumber: number) {
@@ -86,7 +102,7 @@ function App() {
         <button
           type="button"
           className="app-header__brand"
-          onClick={() => updateSession({ step: "welcome" })}
+          onClick={handleGoHome}
           aria-label="CodeAudit Lab home"
           title="Back to the home page (your answers are kept)"
         >
@@ -106,7 +122,17 @@ function App() {
       <main className={`app-main app-main--${session.step}`}>
         <StepProgress current={session.step} />
 
-        {session.step === "welcome" && <Welcome animate={!reducedMotion} onStart={handleStart} />}
+        {session.step === "welcome" && (
+          <Welcome
+            animate={!reducedMotion}
+            onStart={handleStart}
+            hasProgress={hasProgress(session)}
+            confidenceBefore={session.confidenceBefore}
+            onConfidenceChange={(confidenceBefore) => updateSession({ confidenceBefore })}
+            onContinue={handleContinue}
+            onStartOver={handleStartOver}
+          />
+        )}
 
         {session.step === "audit" && (
           <CodeAudit
@@ -122,6 +148,7 @@ function App() {
 
         {session.step === "review" && (
           <GuidedReview
+            suspiciousLines={session.suspiciousLines}
             issueEntries={session.issueEntries}
             fixCode={session.fixCode}
             onFixCodeChange={(fixCode) => updateSession({ fixCode })}
@@ -134,6 +161,8 @@ function App() {
         {session.step === "reflection" && (
           <Reflection
             reflection={session.reflection}
+            confidenceAfter={session.confidenceAfter}
+            onConfidenceChange={(confidenceAfter) => updateSession({ confidenceAfter })}
             onChange={handleReflectionChange}
             onBack={handleBackToReview}
             onSubmit={handleReflectionSubmit}

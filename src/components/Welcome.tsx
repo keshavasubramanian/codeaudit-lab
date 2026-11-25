@@ -1,14 +1,20 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { ConfidenceScale } from "./ConfidenceScale";
 
 interface WelcomeProps {
   animate: boolean;
   onStart: () => void;
+  hasProgress: boolean;
+  confidenceBefore: number | null;
+  onConfidenceChange: (value: number) => void;
+  onContinue: () => void;
+  onStartOver: () => void;
 }
 
 const TAGLINE = ["Think", "critically.", "Audit", "confidently.", "Collaborate", "with", "AI."];
 
-export function Welcome({ animate, onStart }: WelcomeProps) {
+export function Welcome({ animate, onStart, hasProgress, confidenceBefore, onConfidenceChange, onContinue, onStartOver }: WelcomeProps) {
   const rootRef = useRef<HTMLElement>(null);
 
   // Scene 2 of the intro composition: the title lands, then the page settles in.
@@ -80,10 +86,28 @@ export function Welcome({ animate, onStart }: WelcomeProps) {
           lose them. On a shared computer, use "Reset session" on the last screen to clear them.
         </p>
 
+        <fieldset className="question welcome-confidence">
+          <legend className="question-prompt">
+            How confident are you at spotting bugs in AI-written code? <span className="muted">(optional)</span>
+          </legend>
+          <ConfidenceScale name="confidence-before" value={confidenceBefore} onChange={onConfidenceChange} />
+        </fieldset>
+
         <div className="actions">
-          <button className="btn btn--ink" onClick={onStart}>
-            Start Code Audit
-          </button>
+          {hasProgress ? (
+            <>
+              <button className="btn btn--ink" onClick={onContinue}>
+                Continue where you left off
+              </button>
+              <button className="btn btn--text" onClick={onStartOver}>
+                Start over
+              </button>
+            </>
+          ) : (
+            <button className="btn btn--ink" onClick={onStart}>
+              Start Code Audit
+            </button>
+          )}
         </div>
       </div>
     </section>

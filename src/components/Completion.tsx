@@ -1,5 +1,17 @@
 import { useState } from "react";
+import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import type { SessionState } from "../types";
+
+function flaggedLinesSummary(flagged: number[]): string[] {
+  if (flagged.length === 0) return ["Flagged lines: none"];
+  const { perIssue, unmatched } = matchFlaggedLines(flagged);
+  const out = [`Flagged lines: ${[...flagged].sort((a, b) => a - b).join(", ")}`];
+  perIssue.forEach((hits, i) => {
+    out.push(`  Issue ${i + 1}: ${hits.length > 0 ? `flagged ${formatLines(hits)}` : "no flagged line here"}`);
+  });
+  if (unmatched.length > 0) out.push(`  Other flagged lines (not one of the three planted issues): ${unmatched.join(", ")}`);
+  return out;
+}
 
 function buildSummary(session: SessionState): string {
   const lines: string[] = [];
@@ -16,11 +28,17 @@ function buildSummary(session: SessionState): string {
     }
   });
   lines.push("");
+  lines.push(...flaggedLinesSummary(session.suspiciousLines));
+  lines.push("");
   lines.push(
     session.fixResult
       ? `Fix-and-test (optional): ${session.fixResult.passed} of ${session.fixResult.total} checks passed on your last run`
       : "Fix-and-test (optional): not run",
   );
+  lines.push("");
+  const before = session.confidenceBefore ?? "(no answer)";
+  const after = session.confidenceAfter ?? "(no answer)";
+  lines.push(`Confidence at spotting bugs in AI-written code (1-5): ${before} → ${after}`);
   lines.push("");
   lines.push("Reflection:");
   lines.push(`  Most surprising issue: ${session.reflection.surprise || "(no answer)"}`);
