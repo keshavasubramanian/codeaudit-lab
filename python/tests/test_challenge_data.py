@@ -1,8 +1,10 @@
 """The code shown in the app (src/data/challenges/*.ts) must match the Python reference files."""
 
 import ast
+import json
 import pathlib
 import re
+import sys
 
 import pytest
 
@@ -44,3 +46,18 @@ def test_answer_key_lines_exist_and_are_not_blank(challenge_id):
     for group in groups:
         for n in (int(x) for x in group.split(",")):
             assert 1 <= n <= len(code) and code[n - 1].strip()
+
+
+sys.path.insert(0, str(ROOT / "src" / "lab"))
+from harness import run_checks  # noqa: E402
+
+
+@pytest.mark.parametrize("challenge_id", FILES)
+def test_listed_checks_match_the_harness(challenge_id):
+    """The prediction step lists checks from the TS data before Python loads; it must never drift."""
+    source = _ts(challenge_id)
+    block = source[source.index("checks: [") : source.index("codeLines:")]
+    listed = [(i, json.loads(f'"{label}"')) for i, label in re.findall(r'\{ id: "([^"]+)", label: "((?:[^"\\]|\\.)*)" \}', block)]
+    real = json.loads(run_checks(challenge_id, (PY / FILES[challenge_id][1]).read_text()))["checks"]
+    assert listed == [(c["id"], c["label"]) for c in real]
+    assert int(re.search(r"checkCount: (\d+)", source).group(1)) == len(listed)

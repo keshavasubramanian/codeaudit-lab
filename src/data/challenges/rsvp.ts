@@ -8,6 +8,17 @@ export const rsvp: Challenge = {
   inputsNote:
     "`capacity` is an integer; `requests` is a list of `(student_id, timestamp)` tuples with string IDs and non-negative integer timestamps.",
   checkCount: 8,
+  /** Name and order of the harness checks (src/lab/harness.py); a pytest keeps them in sync. */
+  checks: [
+    { id: "normal", label: "Earliest timestamps get the seats" },
+    { id: "negative", label: "Capacity −1 confirms nobody" },
+    { id: "duplicate", label: "A student's earliest request wins, even if it arrives later in the list" },
+    { id: "zero", label: "Capacity 0 confirms nobody" },
+    { id: "empty", label: "No requests gives two empty lists" },
+    { id: "ties", label: "Equal timestamps keep their original order" },
+    { id: "no-mutation", label: "Doesn't change the caller's request list" },
+    { id: "scale", label: "Handles 6,000 unique students quickly" },
+  ],
   codeLines: [
     "def allocate_event_spots(capacity, requests):",
     '    """',

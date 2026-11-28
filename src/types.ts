@@ -14,6 +14,15 @@ export interface ReflectionAnswers {
   wouldUseAgain: string;
 }
 
+/** Guess made before the first run of the AI draft in the fix-and-test panel. */
+export interface Prediction {
+  skipped: boolean;
+  /** Ids of the harness checks the student expected to fail. */
+  expectedFail: string[];
+  /** Ids that really failed on the first run of the untouched draft; null until that run happens. */
+  actualFail: string[] | null;
+}
+
 export interface SessionState {
   step: StepId;
   /** Which challenge in CHALLENGES this session is about; fixed once the audit starts. */
@@ -26,6 +35,8 @@ export interface SessionState {
   fixCode: string | null;
   /** Outcome of their latest test run, for the final summary. */
   fixResult: { passed: number; total: number } | null;
+  /** "Which checks will fail?" guess made before running the AI draft; null until made or skipped. */
+  prediction: Prediction | null;
   /** Optional 1–5 self-rating, asked on Welcome and again in Reflection. */
   confidenceBefore: number | null;
   confidenceAfter: number | null;
@@ -52,6 +63,7 @@ export const initialSessionState: SessionState = {
   },
   fixCode: null,
   fixResult: null,
+  prediction: null,
   confidenceBefore: null,
   confidenceAfter: null,
   lastStep: null,

@@ -8,6 +8,17 @@ export const bill: Challenge = {
   inputsNote:
     "`subtotal` and `tax` are dollar amounts with at most two decimals; `tip_percent` is a number such as 18; `names` is a list of distinct strings.",
   checkCount: 8,
+  /** Name and order of the harness checks (src/lab/harness.py); a pytest keeps them in sync. */
+  checks: [
+    { id: "even", label: "An even bill splits evenly" },
+    { id: "remainder", label: "Leftover cents go to the first names in order" },
+    { id: "tiny", label: "Ten cents between three people still adds up" },
+    { id: "tax-only", label: "Tax is shared and no tip is added at 0%" },
+    { id: "no-names", label: "Nobody to split between gives an empty result" },
+    { id: "tip-base", label: "The tip is a percentage of the subtotal, not the tax" },
+    { id: "cents", label: "A $19.99 bill is charged as exactly $19.99" },
+    { id: "no-mutation", label: "Doesn't change the caller's list of names" },
+  ],
   codeLines: [
     "def split_bill(subtotal, tax, tip_percent, names):",
     "    \"\"\"",

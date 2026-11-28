@@ -160,6 +160,8 @@ function App() {
             fixCode={session.fixCode}
             onFixCodeChange={(fixCode) => updateSession({ fixCode })}
             onFixResult={(fixResult) => updateSession({ fixResult })}
+            prediction={session.prediction}
+            onPrediction={(prediction) => updateSession({ prediction })}
             onBack={handleBackToAudit}
             onContinue={handleReviewContinue}
           />

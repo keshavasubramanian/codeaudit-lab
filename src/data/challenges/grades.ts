@@ -8,6 +8,17 @@ export const grades: Challenge = {
   inputsNote:
     "`assignments` is a list of dicts with `name` (string), `score` (number from 0 to 100) and `days_late` (non-negative integer); `drop_lowest` is a bool and `penalty_per_day` is a number of points.",
   checkCount: 8,
+  /** Name and order of the harness checks (src/lab/harness.py); a pytest keeps them in sync. */
+  checks: [
+    { id: "drop", label: "The lowest of three on-time scores is dropped" },
+    { id: "no-drop", label: "With drop_lowest=False every score counts" },
+    { id: "late", label: "Each late day costs penalty_per_day points" },
+    { id: "floor", label: "A heavily late score bottoms out at 0" },
+    { id: "rounding", label: "The average is rounded to 2 decimal places" },
+    { id: "single", label: "One assignment, dropped, leaves nothing: 0.0" },
+    { id: "order", label: "The lowest score is chosen after late penalties" },
+    { id: "no-mutation", label: "Doesn't change the caller's assignment data" },
+  ],
   codeLines: [
     "def course_average(assignments, drop_lowest=True, penalty_per_day=10):",
     "    \"\"\"",

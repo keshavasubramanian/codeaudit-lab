@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
   BILL_FIXED_CODE, FIXED_CODE, GRADES_FIXED_CODE, NOTE, STORAGE_KEY, fillAudit, finishSession, getEditorCode, setEditorCode,
-  startAudit, submitAudit, toReflection,
+  skipPrediction, startAudit, submitAudit, toReflection,
 } from './helpers'
 
 test.describe('intro', () => {
@@ -111,6 +111,7 @@ test('fix-and-test: AI draft scores 5 of 8, corrected code scores 8 of 8', async
   await startAudit(page)
   await fillAudit(page)
   await submitAudit(page)
+  await skipPrediction(page)
 
   const score = page.locator('.fixlab-score')
   const run = page.getByRole('button', { name: 'Run tests' })
@@ -166,6 +167,7 @@ for (const c of NEW_CHALLENGES) {
     await expect(page.getByRole('heading', { name: c.answerTitle })).toBeVisible()
     await expect(page.getByText(/You flagged line/).first()).toBeVisible()
 
+    await skipPrediction(page)
     const score = page.locator('.fixlab-score')
     const run = page.getByRole('button', { name: 'Run tests' })
     expect(await getEditorCode(page)).toContain(`def ${c.fn}`)
@@ -203,4 +205,114 @@ test.describe('phone width', () => {
       expect(overflow).toBeLessThanOrEqual(0)
     })
   }
+})
+
+test.describe('predict before you test', () => {
+  const guessBox = (page: import('@playwright/test').Page, name: string) => page.getByRole('checkbox', { name })
+
+  test('guess, run, compare: recap is neutral, survives reload, and lands in the summary', async ({ page }) => {
+    test.setTimeout(240_000)
+    await startAudit(page)
+    await fillAudit(page)
+    await submitAudit(page)
+
+    // The predict step comes first: no editor and no Run button yet.
+    await expect(page.getByRole('group', { name: /which checks do you think the AI draft will fail/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Run tests' })).toHaveCount(0)
+    await expect(page.locator('[data-testid="fixlab-editor"]')).toHaveCount(0)
+
+    // One right guess (negative), one wrong guess (zero passes); duplicate and scale are surprises.
+    await guessBox(page, 'Capacity −1 confirms nobody').check()
+    await guessBox(page, 'Capacity 0 confirms nobody').check()
+    await page.getByRole('button', { name: /Lock in my guess/ }).click()
+
+    const recap = page.locator('.fixlab-recap')
+    await expect(recap).toContainText('You predicted 1 of the 3 checks that fail.', { timeout: 60_000 })
+    await expect(recap).toContainText('2 failures came as a surprise.')
+    await expect(recap).toContainText('1 check you expected to fail passed.')
+    await expect(recap).not.toContainText(/score|wrong answer|incorrect/i)
+    await expect(page.locator('.fixlab-score')).toHaveText(/5 of 8 checks pass/)
+    await expect(page.locator('[data-testid="fixlab-editor"]')).toBeVisible()
+
+    // A refresh keeps the guess and the comparison, and does not ask again.
+    await page.reload()
+    await expect(page.locator('.fixlab-recap')).toContainText('You predicted 1 of the 3 checks that fail.')
+    await expect(page.getByRole('group', { name: /which checks do you think/ })).toHaveCount(0)
+
+    // Fixing the code does not rewrite what the student predicted about the draft.
+    await setEditorCode(page, FIXED_CODE)
+    await page.getByRole('button', { name: 'Run tests' }).click()
+    await expect(page.locator('.fixlab-score')).toHaveText(/8 of 8 checks pass/, { timeout: 60_000 })
+    await expect(page.locator('.fixlab-recap')).toContainText('You predicted 1 of the 3 checks that fail.')
+
+    await toReflection(page)
+    await finishSession(page)
+    const summary = await page.getByLabel('Feedback summary text').inputValue()
+    expect(summary).toContain('Prediction before the first run (optional):')
+    expect(summary).toContain('Expected to fail: Capacity −1 confirms nobody; Capacity 0 confirms nobody')
+    expect(summary).toContain('Actually failed: Capacity −1 confirms nobody;')
+    expect(summary).toContain('You predicted 1 of the 3 checks that fail.')
+  })
+
+  test('a perfect guess says nothing surprised you', async ({ page }) => {
+    test.setTimeout(240_000)
+    await startAudit(page)
+    await fillAudit(page)
+    await submitAudit(page)
+    await guessBox(page, 'Capacity −1 confirms nobody').check()
+    await guessBox(page, "A student's earliest request wins, even if it arrives later in the list").check()
+    await guessBox(page, 'Handles 6,000 unique students quickly').check()
+    await page.getByRole('button', { name: /Lock in my guess/ }).click()
+    await expect(page.locator('.fixlab-recap')).toContainText('You predicted 3 of the 3 checks that fail. Nothing surprised you.', { timeout: 60_000 })
+  })
+
+  test('skipping works: editor appears, no recap, summary says skipped', async ({ page }) => {
+    await startAudit(page)
+    await fillAudit(page)
+    await submitAudit(page)
+    await skipPrediction(page)
+    await expect(page.locator('[data-testid="fixlab-editor"]')).toBeVisible()
+    await expect(page.locator('.fixlab-recap')).toHaveCount(0)
+    await toReflection(page)
+    await finishSession(page)
+    expect(await page.getByLabel('Feedback summary text').inputValue()).toContain('Prediction before the first run (optional): skipped')
+  })
+
+  test('the predict step works for the other challenges too', async ({ page }) => {
+    await startAudit(page, 'Splitting a shared bill')
+    await fillAudit(page, 'Something looks off here.', 9)
+    await submitAudit(page)
+    await expect(page.getByRole('checkbox')).toHaveCount(8)
+    await expect(guessBox(page, 'A $19.99 bill is charged as exactly $19.99')).toBeVisible()
+  })
+
+  test('a session that already started editing goes straight to the editor', async ({ page }) => {
+    await page.addInitScript(([key]) => {
+      if (!sessionStorage.getItem('seeded')) {
+        localStorage.setItem(key, JSON.stringify({ step: 'review', startedAt: new Date().toISOString(), fixCode: 'def allocate_event_spots(capacity, requests):\n    return {}' }))
+        sessionStorage.setItem('seeded', '1')
+      }
+    }, [STORAGE_KEY])
+    await page.goto('/')
+    await expect(page.locator('[data-testid="fixlab-editor"]')).toBeVisible()
+    await expect(page.getByRole('group', { name: /which checks do you think/ })).toHaveCount(0)
+  })
+
+  test.describe('at phone width', () => {
+    test.use({ viewport: { width: 375, height: 812 } })
+    test('predict card and recap fit without sideways scroll', async ({ page }) => {
+      await page.addInitScript(([key]) => {
+        if (!sessionStorage.getItem('seeded')) {
+          localStorage.setItem(key, JSON.stringify({
+            step: 'review', startedAt: new Date().toISOString(),
+            prediction: { skipped: false, expectedFail: ['negative', 'zero'], actualFail: ['negative', 'duplicate', 'scale'] },
+          }))
+          sessionStorage.setItem('seeded', '1')
+        }
+      }, [STORAGE_KEY])
+      await page.goto('/')
+      await expect(page.locator('.fixlab-recap')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    })
+  })
 })

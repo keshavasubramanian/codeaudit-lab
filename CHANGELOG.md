@@ -2,6 +2,14 @@
 
 Each entry says what changed and **why**. Nothing here reports results from real students; none have used the app yet.
 
+## 2026-11-27 — Predict before you test
+
+**What (implemented):** the fix-and-test panel now starts with "which checks do you think the AI draft will fail?" (tick boxes, skippable). After the first run of the untouched draft, a neutral recap compares the guess with the result and the comparison is saved and included in the feedback summary.
+
+**Why:** a TA's review (Nov. 25) recommended prioritising the interactive test runner over more challenges and having students predict outcomes before testing their assumptions. Predicting first turns the tests from a score-checker into a way to check your own mental model of the code. The prediction data will also show, once real students use it, how well people predict where AI code fails.
+
+**Limits:** expert feedback, not student testing; the effect on learning is untested. Skipping is allowed, so some students will skip.
+
 ## 2026-11-25 — Intro: no start card, sound always on
 
 **What:** removed the "Begin (with sound) / Begin without sound" start card and the sound on/off switch. The intro opens immediately on every visit and always uses sound; "Replay intro" stays in the header.

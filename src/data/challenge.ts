@@ -28,6 +28,8 @@ export interface Challenge {
   inputsNote: string;
   /** How many checks the harness runs for this challenge. */
   checkCount: number;
+  /** The harness checks in the order run_checks() returns them (used for the prediction step). */
+  checks: { id: string; label: string }[];
   codeLines: string[];
   requirements: string[];
   hints: Hint[];

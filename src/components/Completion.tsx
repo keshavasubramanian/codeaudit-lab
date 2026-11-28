@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getChallenge, type Challenge } from "../data/challenge";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
+import { predictionSummary } from "../lib/prediction";
 import type { SessionState } from "../types";
 
 function flaggedLinesSummary(flagged: number[], challenge: Challenge): string[] {
@@ -39,6 +40,7 @@ function buildSummary(session: SessionState): string {
       ? `Fix-and-test (optional): ${session.fixResult.passed} of ${session.fixResult.total} checks passed on your last run`
       : "Fix-and-test (optional): not run",
   );
+  lines.push(...predictionSummary(session.prediction, challenge));
   lines.push("");
   const before = session.confidenceBefore ?? "(no answer)";
   const after = session.confidenceAfter ?? "(no answer)";

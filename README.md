@@ -65,7 +65,15 @@ See "Not implemented / not done yet" below.
 - **Automated tests:** 80 pytest tests and 20 Playwright end-to-end tests (full flow, answer-key gating, reload, reset, start card, every challenge's fix panel, no sideways scrolling at 375 px on every step). Run with `npm run test:e2e` (uses installed Google Chrome locally)
 - **CI (written, not yet run):** `.github/workflows/ci.yml` runs lint, build, pytest and Playwright. The repo has no GitHub remote yet, so it has never run
 
+**Implemented (Nov. 27, 2026 — "predict before you test", from expert feedback):**
+- In the fix-and-test panel, the student first guesses which of the 8 checks the AI draft will fail (tick boxes; "Skip prediction" keeps it optional), then the draft runs. A recap compares guess and result neutrally ("You predicted 2 of the 3 checks that fail. 1 failure came as a surprise."), with no score
+- The guess and the first-run result are saved with the session (a refresh keeps them; editing the code later does not rewrite them) and appear in the copyable feedback summary
+- Why: a TA who reviewed the app (Nov. 25) recommended prioritising the interactive test runner and having students predict outcomes before testing their assumptions. Predicting first makes students reason about the code instead of using the tests as a slot machine, and the gap between guess and result is where the learning is. This is expert feedback, not student testing
+- Check names are listed in each challenge's data so the step works before Python loads; a pytest fails if they drift from `src/lab/harness.py`
+- Tests: 83 pytest, 26 Playwright (adds guess-and-compare, perfect guess, skip, other challenges, resume-while-editing, 375 px layout)
+
 **Not implemented / not done yet:**
+- No student has used the predict step; whether it improves learning is untested, and prediction accuracy has not been measured with anyone yet
 - No student has used any of this yet; no data on learning outcomes, timer usefulness, or confidence change
 - Error reporting and an instructor dashboard: **planned only**, both need a decision on privacy and a backend or outside service
 - The facilitator's Socratic questions are still written around the RSVP challenge

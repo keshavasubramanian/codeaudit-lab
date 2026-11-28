@@ -59,6 +59,12 @@ export async function submitAudit(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: /What the red pen found/ })).toBeVisible()
 }
 
+/** Fix panel, first step: skip the optional "which checks will fail?" guess. */
+export async function skipPrediction(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Skip prediction' }).click()
+  await expect(page.getByRole('button', { name: 'Run tests' })).toBeVisible()
+}
+
 export async function toReflection(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Continue to Reflection' }).click()
   await expect(page.getByRole('heading', { name: /Before you put the pen down/ })).toBeVisible()

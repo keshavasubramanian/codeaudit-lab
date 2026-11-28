@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { Challenge } from "../data/challenge";
 import { diffLines } from "../lib/diff";
-import type { IssueEntry, SessionState } from "../types";
+import type { IssueEntry, Prediction, SessionState } from "../types";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import { FixLab } from "./FixLab";
 
@@ -12,6 +12,8 @@ interface GuidedReviewProps {
   fixCode: string | null;
   onFixCodeChange: (code: string | null) => void;
   onFixResult: (result: SessionState["fixResult"]) => void;
+  prediction: Prediction | null;
+  onPrediction: (prediction: Prediction | null) => void;
   onBack: () => void;
   onContinue: () => void;
 }
@@ -32,7 +34,7 @@ function MiniDiff({ removed, added }: { removed: string; added: string }) {
   );
 }
 
-export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode, onFixCodeChange, onFixResult, onBack, onContinue }: GuidedReviewProps) {
+export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode, onFixCodeChange, onFixResult, prediction, onPrediction, onBack, onContinue }: GuidedReviewProps) {
   const loggedFindings = issueEntries
     .map((entry, i) => ({ entry, n: i + 1 }))
     .filter(({ entry }) => entry.problem.trim() || entry.explanation.trim() || entry.fix.trim());
@@ -96,7 +98,7 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
         </div>
       </div>
 
-      <FixLab challenge={challenge} code={fixCode} onCodeChange={onFixCodeChange} onResult={onFixResult} />
+      <FixLab challenge={challenge} code={fixCode} onCodeChange={onFixCodeChange} onResult={onFixResult} prediction={prediction} onPrediction={onPrediction} />
 
       <section className="sheet full-diff">
         <div className="printout-head">
