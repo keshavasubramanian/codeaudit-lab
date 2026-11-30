@@ -9,11 +9,10 @@ import { StepProgress } from "./components/StepProgress";
 import { getChallenge } from "./data/challenge";
 import { Welcome } from "./components/Welcome";
 import { useSessionState } from "./hooks/useSessionState";
+import { reducedMotion } from "./lib/motion";
 import { hasProgress, type IssueEntry, type ReflectionAnswers } from "./types";
 import "./App.css";
 
-const reducedMotion =
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function App() {
   const { session, updateSession, resetSession } = useSessionState();
@@ -124,6 +123,9 @@ function App() {
       <main className={`app-main app-main--${session.step}`}>
         <StepProgress current={session.step} />
 
+        {/* Keyed by step so each step turns in like a new page (CSS only; off under reduced motion). */}
+        <div className="page-turn" key={session.step}>
+
         {session.step === "welcome" && (
           <Welcome
             animate={!reducedMotion}
@@ -179,6 +181,7 @@ function App() {
         )}
 
         {session.step === "completion" && <Completion session={session} onReset={resetSession} />}
+        </div>
       </main>
     </div>
   );

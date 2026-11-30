@@ -1,10 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { Challenge } from "../data/challenge";
 import { diffLines } from "../lib/diff";
 import type { IssueEntry, Prediction, SessionState } from "../types";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import { FixLab } from "./FixLab";
 import { PredictCard } from "./PredictCard";
+import { PenCircle } from "./PenCircle";
+import * as sfx from "../lib/sfx";
+import { reducedMotion } from "../lib/motion";
 
 interface GuidedReviewProps {
   challenge: Challenge;
@@ -49,6 +52,16 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
   // A session that had already started editing (saved before this step existed) counts as revealed.
   const revealed = prediction !== null || fixCode !== null;
 
+  // The reveal is a "papers handed back" moment: one pen stroke per answer card as it lands.
+  function handlePrediction(next: Prediction) {
+    if (!reducedMotion) {
+      sfx.playNow((c, out, t) => {
+        for (let k = 0; k < 3; k++) sfx.scratch(c, out, t + 0.35 + k * 0.2, 0.3);
+      });
+    }
+    onPrediction(next);
+  }
+
   return (
     <section className="review">
       <header className="page-head">
@@ -68,7 +81,7 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
         )}
       </header>
 
-      {!revealed && <PredictCard challenge={challenge} onPrediction={onPrediction} />}
+      {!revealed && <PredictCard challenge={challenge} onPrediction={handlePrediction} />}
 
       {revealed && prediction && !prediction.skipped && (
         <p className="sheet predict-locked">
@@ -102,14 +115,23 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
             </p>
           )}
           {challenge.answerKey.map((issue, i) => (
-            <article className="sheet answer" key={issue.id}>
-              <p className="answer-num">{String(i + 1).padStart(2, "0")}</p>
+            <article className="sheet answer" key={issue.id} style={{ "--i": i } as CSSProperties}>
+              <p className="answer-num">
+                <span className="answer-num-ring">
+                  {String(i + 1).padStart(2, "0")}
+                  <PenCircle delay={450 + i * 200} />
+                </span>
+              </p>
               <h2>{issue.title.replace(/^Issue \d+ — /, "")}</h2>
               <p>{issue.explanation}</p>
-              <p className="flag-feedback">
-                {perIssue[i].length > 0
-                  ? `You flagged ${formatLines(perIssue[i])} ✓`
-                  : `Where to look: ${formatLines(issue.lines)}. None of your flagged lines landed here this time.`}
+              <p className={`flag-feedback margin-note${perIssue[i].length > 0 ? " is-hit" : ""}`}>
+                {perIssue[i].length > 0 ? (
+                  <>
+                    You flagged {formatLines(perIssue[i])} <span className="check-stamp" aria-hidden="true">✓</span>
+                  </>
+                ) : (
+                  `Where to look: ${formatLines(issue.lines)}. None of your flagged lines landed here this time.`
+                )}
               </p>
               <MiniDiff removed={issue.affectedCode} added={issue.fixCode} />
               <p className="answer-fix">

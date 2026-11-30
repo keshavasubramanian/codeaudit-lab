@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { Challenge } from "../data/challenge";
 import type { IssueEntry } from "../types";
 import { AuditTimer } from "./AuditTimer";
+import { PenCircle } from "./PenCircle";
+import * as sfx from "../lib/sfx";
 
 interface CodeAuditProps {
   challenge: Challenge;
@@ -95,11 +97,15 @@ export function CodeAudit({
                   <button
                     type="button"
                     className="code-ln"
-                    onClick={() => onToggleLine(n)}
+                    onClick={() => {
+                      if (!isFlagged) sfx.playNow((c, out, t) => sfx.scratch(c, out, t, 0.28));
+                      onToggleLine(n);
+                    }}
                     aria-pressed={isFlagged}
                     aria-label={`${isFlagged ? "Unflag" : "Flag"} line ${n}`}
                   >
                     {n}
+                    {isFlagged && <PenCircle />}
                   </button>
                   <code className="code-text">{line || " "}</code>
                 </div>

@@ -122,3 +122,43 @@ export function play(voice: (c: AudioContext, out: AudioNode, t: number) => void
   if (!c || !master || c.state !== "running") return;
   voice(c, master, c.currentTime + 0.01);
 }
+
+/** A rubber stamp landing: a short low thud plus a paper slap. */
+export function stamp(c: Ctx, out: AudioNode, t: number) {
+  const osc = c.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(150, t);
+  osc.frequency.exponentialRampToValueAtTime(55, t + 0.12);
+  const og = c.createGain();
+  og.gain.value = 0;
+  og.gain.setValueAtTime(0, t);
+  og.gain.linearRampToValueAtTime(0.7, t + 0.005);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  osc.connect(og).connect(out);
+  osc.start(t);
+  osc.stop(t + 0.2);
+
+  const src = noiseSource(c);
+  const lp = c.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1800;
+  const ng = c.createGain();
+  ng.gain.value = 0;
+  ng.gain.setValueAtTime(0, t);
+  ng.gain.linearRampToValueAtTime(0.35, t + 0.003);
+  ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  src.connect(lp).connect(ng).connect(out);
+  src.start(t);
+  src.stop(t + 0.09);
+}
+
+/**
+ * For in-app moments (flagging, the reveal, test results). Inside a click handler the browser
+ * lets audio start, so this resumes the context first if needed.
+ */
+export function playNow(voice: (c: AudioContext, out: AudioNode, t: number) => void) {
+  const c = getContext();
+  if (!c) return;
+  if (c.state === "running") play(voice);
+  else c.resume().then(() => play(voice)).catch(() => {});
+}

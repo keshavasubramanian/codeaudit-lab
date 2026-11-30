@@ -3,6 +3,8 @@ import type { Challenge } from "../data/challenge";
 import { runChecks, type HarnessResult, type RunStatus } from "../lab/runner";
 import { comparePrediction, labelFor, recapSentence } from "../lib/prediction";
 import type { Prediction } from "../types";
+import * as sfx from "../lib/sfx";
+import { reducedMotion } from "../lib/motion";
 
 const ISSUE_LABEL = { issue1: "Issue 1", issue2: "Issue 2", issue3: "Issue 3" } as const;
 
@@ -29,6 +31,9 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
   const [Editor, setEditor] = useState<EditorComponent | null>(null);
   const busy = phase.kind === "loading" || phase.kind === "running";
   const comparison = comparePrediction(prediction);
+  // Results tick in one check at a time (instant under reduced motion); runId re-keys the 8/8 stamp.
+  const [shown, setShown] = useState(Number.POSITIVE_INFINITY);
+  const [runId, setRunId] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +59,8 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
     try {
       const result = await runChecks(challenge.id, source, (s) => setPhase({ kind: s }));
       setPhase({ kind: "done", result });
+      setRunId((n) => n + 1);
+      setShown(reducedMotion || !result.ok ? Number.POSITIVE_INFINITY : 0);
       onResult(result.ok ? { passed: result.checks.filter((c) => c.passed).length, total: result.checks.length } : null);
       // The prediction is compared with the first run of the untouched AI draft only.
       if (pred && !pred.skipped && pred.actualFail === null && result.ok && source === draft) {
@@ -87,9 +94,32 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
 
   const result = phase.kind === "done" ? phase.result : null;
   const passed = result?.checks.filter((c) => c.passed).length ?? 0;
+  const total = result?.checks.length ?? 0;
+  const ticking = !!result?.ok && shown < total;
+  const allPass = !!result?.ok && !ticking && passed === total;
+  const expected = prediction && !prediction.skipped ? prediction.expectedFail : [];
+
+  useEffect(() => {
+    if (!result?.ok || shown >= result.checks.length) return;
+    const id = window.setTimeout(() => {
+      const check = result.checks[shown];
+      sfx.play((c, out, t) => (check.passed ? sfx.tick(c, out, t) : sfx.scratch(c, out, t, 0.12, 1800)));
+      setShown((n) => n + 1);
+    }, shown === 0 ? 250 : 170);
+    return () => window.clearTimeout(id);
+  }, [shown, result]);
+
+  useEffect(() => {
+    if (allPass && !reducedMotion) sfx.play(sfx.stamp);
+  }, [allPass, runId]);
 
   return (
     <section className="sheet fixlab" aria-labelledby="fixlab-title">
+      {allPass && ranSource === source && (
+        <div className="review-stamp" key={runId} aria-hidden="true">
+          Reviewed <span>✓</span>
+        </div>
+      )}
       <div className="printout-head">
         <span className="kicker kicker--plain">✱ Prove it · optional</span>
         <span className="kicker kicker--plain">runs in your browser</span>
@@ -133,8 +163,8 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
           </button>
         </div>
 
-        <div className="fixlab-results" aria-live="polite">
-          {comparison && (
+        <div className="fixlab-results" aria-live="polite" aria-busy={ticking}>
+          {comparison && !ticking && (
             <section className="fixlab-recap" aria-label="Your prediction compared with the first run">
               <p className="kicker kicker--plain">✱ Your prediction vs. the first run on the AI draft</p>
               <p className="fixlab-recap-line">{recapSentence(comparison)}</p>
@@ -158,17 +188,26 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
           )}
           {result?.ok && (
             <>
-              <p className={`fixlab-score${passed === result.checks.length ? " is-all" : ""}`}>
-                {passed} of {result.checks.length} checks pass
-                {passed === result.checks.length && " — all three issues fixed."}
-              </p>
+              {ticking ? (
+                <p className="fixlab-score is-ticking">Checking {Math.min(shown + 1, total)} of {total}…</p>
+              ) : (
+                <p className={`fixlab-score${allPass ? " is-all" : ""}`}>
+                  {passed} of {total} checks pass
+                  {allPass && " — all three issues fixed."}
+                </p>
+              )}
               <ul className="fixlab-checks">
-                {result.checks.map((c) => (
+                {result.checks.map((c, i) => i >= shown ? (
+                  <li key={c.id} className="is-pending">
+                    <span className="fixlab-mark" aria-hidden="true">·</span>
+                    <span className="fixlab-label">{c.label}</span>
+                  </li>
+                ) : (
                   <li key={c.id} className={c.passed ? "is-pass" : "is-fail"}>
                     <span className="fixlab-mark" aria-hidden="true">{c.passed ? "✓" : "✗"}</span>
                     <span className="sr-only">{c.passed ? "Passed:" : "Failed:"}</span>
                     <span className="fixlab-label">
-                      {c.label}
+                      <span className={!c.passed && expected.includes(c.id) ? "predicted-hit" : undefined}>{c.label}</span>
                       {c.issue && <span className="fixlab-issue">{ISSUE_LABEL[c.issue]}</span>}
                       {!c.passed && c.detail && <code className="fixlab-detail">{c.detail}</code>}
                     </span>

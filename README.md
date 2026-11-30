@@ -77,6 +77,8 @@ See "Not implemented / not done yet" below.
 - The shared-bill draft was rewritten to look like real AI output. It has type hints and a polished docstring that agrees with the buggy tip line, so the bug has to be caught against the requirements. Its empty-list guard sits one line too late to help. Still three issues and 8 checks
 - Tests: 83 pytest and 26 Playwright, updated for the new order (answers hidden before the guess, revealed after) and the new bill line numbers
 
+**Implemented (Nov. 29, 2026 — motion and texture pass):** red-pen circle when flagging a line; answer cards handed back one by one with circled numbers and self-writing margin notes; test results tick in one by one with a highlighter on correctly predicted failures; a "Reviewed ✓" stamp at 8 of 8; paper grain; page-turn transitions; an inked step underline; a once-a-minute timer pulse in the last 5 minutes. All off under the OS reduced-motion setting. 29 Playwright tests. Not tried by testers yet.
+
 **Not implemented / not done yet:**
 - Real use so far is two testers' written feedback (self-reported, not measured). Neither has tried the Nov. 29 changes yet
 - Prediction accuracy and any effect on learning have not been measured; no data on timer usefulness or confidence change

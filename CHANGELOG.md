@@ -2,6 +2,23 @@
 
 Each entry says what changed and **why**. Before Nov. 29, 2026 nobody outside the project had used the app. Since then two testers have sent written feedback (below); that is two people's self-reported impressions, not measured results.
 
+## 2026-11-29 — Motion and texture pass
+
+**What (implemented):**
+- *Pen circle on flag:* flagging a line number draws a hand-drawn red loop around it, with the intro's pen-scratch sound.
+- *Graded reveal:* after the prediction, the three answer cards land one by one like papers handed back. Each number gets circled in red pen. The "You flagged line N" / "Where to look" line writes itself in as an italic margin note, and a matched flag gets a stamped ✓. One pen stroke sounds per card.
+- *Tests tick in:* results appear one check at a time ("Checking 3 of 8…") with a tick or scratch sound each; a failure you predicted gets a highlighter swipe. The prediction recap waits until all checks have shown.
+- *8 of 8 stamp:* a "Reviewed ✓" rubber stamp lands on the test panel with a thud sound.
+- *Paper grain* on the desk and every sheet: inline SVG noise, no extra download.
+- *Page turn* between steps; the active step's underline inks across; finished steps' ✓ pops in.
+- *Timer urgency:* in the last 5 minutes the timer pill pulses once a minute, and once more at time's up.
+
+**Why:** these moments make the red-pen metaphor from the intro continue through the whole activity, and they make the most technical part (real tests running in the browser) visibly happen instead of appearing instantly. All animations are one-shot, on actions, never looping during reading, and celebrate fixing the code, not a score.
+
+**Accessibility:** with the OS "reduce motion" setting, every animation is off, results appear at once and no reveal sounds play. The results region is marked busy while ticking so screen readers announce the final result once. Not tested with a real screen reader.
+
+**Tests:** 3 new Playwright tests (ticking and the stamp only on an all-pass run, pen circle on flag/unflag, reduced motion has no animations); 29 in total.
+
 ## 2026-11-29 — Changes from the first two testers' feedback
 
 **Feedback received (two testers from the creator's computer-science circle, written replies, not a study):**

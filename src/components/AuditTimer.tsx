@@ -80,7 +80,14 @@ export function AuditTimer({ startedAt }: AuditTimerProps) {
   return (
     <div className={`audit-timer${isLow ? " is-low" : ""}${isUp ? " is-up" : ""}`}>
       {!hidden && (
-        <div className="audit-timer-pill" role="timer" aria-live="off" aria-label="Time remaining">
+        <div
+          // In the last 5 minutes the pill re-mounts once a minute, which replays its one-shot pulse.
+          key={isLow ? `min-${Math.ceil(left / 60_000)}` : isUp ? "up" : "pill"}
+          className="audit-timer-pill"
+          role="timer"
+          aria-live="off"
+          aria-label="Time remaining"
+        >
           <span className="audit-timer-clock">{formatRemaining(left)}</span>
           {note && <span className="audit-timer-note">{note}</span>}
         </div>

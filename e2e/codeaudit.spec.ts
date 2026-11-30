@@ -328,3 +328,58 @@ test.describe('predict before you test', () => {
     })
   })
 })
+
+test.describe('motion', () => {
+  // The rest of the suite runs with reduced motion; these tests need the animated path.
+  test.use({ reducedMotion: 'no-preference' })
+  async function startAnimated(page: import('@playwright/test').Page) {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Skip intro →' }).click()
+    await page.getByRole('button', { name: 'Start Code Audit' }).click()
+    await expect(page.getByRole('heading', { name: /Audit the AI/ })).toBeVisible()
+  }
+
+  test('results tick in, and only an all-pass run gets the Reviewed stamp', async ({ page }) => {
+    test.setTimeout(240_000)
+    await startAnimated(page)
+    await fillAudit(page)
+    await submitAudit(page)
+    await skipPrediction(page)
+    await page.getByRole('button', { name: 'Run tests' }).click()
+    // While ticking, the score reads "Checking n of 8…" and the not-yet-shown rows are pending.
+    await expect(page.locator('.fixlab-score.is-ticking')).toBeVisible({ timeout: 60_000 })
+    await expect(page.locator('.fixlab-score')).toHaveText(/5 of 8 checks pass/, { timeout: 60_000 })
+    await expect(page.locator('.fixlab-checks li.is-pending')).toHaveCount(0)
+    await expect(page.locator('.review-stamp')).toHaveCount(0)
+
+    await setEditorCode(page, FIXED_CODE)
+    await page.getByRole('button', { name: 'Run tests' }).click()
+    await expect(page.locator('.fixlab-score')).toHaveText(/8 of 8 checks pass/, { timeout: 60_000 })
+    await expect(page.locator('.review-stamp')).toBeVisible()
+    // Animated path: the walkthrough cards really are animated.
+    expect(await page.locator('.answer').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('hand-back')
+  })
+
+  test('flagging a line draws a pen circle; unflagging removes it', async ({ page }) => {
+    await startAnimated(page)
+    const flag = page.getByRole('button', { name: 'Flag line 18' })
+    await flag.click()
+    await expect(page.getByRole('button', { name: 'Unflag line 18' }).locator('.pen-circle')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Unflag line 18' }).click()
+    await expect(page.locator('.code-ln .pen-circle')).toHaveCount(0)
+  })
+
+  test('with reduced motion: no animations and results appear at once', async ({ page }) => {
+    test.setTimeout(240_000)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await startAudit(page)
+    await fillAudit(page)
+    await submitAudit(page)
+    await skipPrediction(page)
+    expect(await page.locator('.answer').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    expect(await page.locator('.page-turn').evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+    await page.getByRole('button', { name: 'Run tests' }).click()
+    await expect(page.locator('.fixlab-score')).toHaveText(/5 of 8 checks pass/, { timeout: 60_000 })
+    await expect(page.locator('.fixlab-score.is-ticking')).toHaveCount(0)
+  })
+})
