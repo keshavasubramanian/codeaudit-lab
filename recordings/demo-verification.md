@@ -46,7 +46,7 @@ Silence detection (−50 dB, 0.35 s) and peak levels in 0.1 s windows on the fin
 ## What I could not verify
 
 - **I can't listen to audio.** I didn't hear the opening animation. What I checked is that the captured track has sound at exactly the moments the app plays its intro effects (above). I also logged every sound source the app started during a test session, and it matched. **Play the opening 7 seconds yourself before using the video** to confirm it sounds right.
-- **Recorded from a local production build, not the live site.** This build includes one small change made while recording: the "Reviewed ✓" stamp now lands beside the score instead of at the top of the test panel, where it was off screen when the checks finished. All 29 browser tests pass with it, but **it isn't deployed yet**, so the live site still shows the old stamp position until it's deployed.
+- **Recorded from a local production build, not the live site.** This build includes one small change made while recording: the "Reviewed ✓" stamp now lands beside the score instead of at the top of the test panel, where it was off screen when the checks finished. All 29 browser tests pass with it, and it was deployed on Nov. 29 and checked on the live site, so the live site now matches the video.
 - The cursor dot and click ripple are drawn by the recording script, since automated browsers don't show a cursor. The Crickey, Claude Code and closing cards are also overlays from the script. Their wording comes from your own description of how you used Crickey, the real git history and the real test counts.
 
 ## Files
