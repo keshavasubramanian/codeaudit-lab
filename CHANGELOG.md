@@ -2,6 +2,17 @@
 
 Each entry says what changed and **why**. Before Nov. 29, 2026 nobody outside the project had used the app. Since then two testers have sent written feedback (below); that is two people's self-reported impressions, not measured results.
 
+## 2026-11-29 — Demo recording, pitch video, stamp placement
+
+**What (implemented):**
+- *Stamp beside the score:* the "Reviewed ✓" stamp now lands next to "8 of 8 checks pass" instead of at the top of the test panel. Before, it was off screen at the moment the last check ticked in. All 29 browser tests pass. **Not deployed yet:** the live site still shows the old position until the next deploy.
+- *Demo recording* (`recordings/demo-playwright-script.ts`): Playwright drives the app and records it at 1920×1080, 30 fps, together with the app's own Web Audio output. The output is `recordings/codeaudit-lab-demo-with-audio.mp4` (2:34). `demo-storyboard.md` has the timed narration script, and `demo-verification.md` has the checks.
+- *Pitch video* (`recordings/pitch-edit/`): the creator's selfie hook, tone-mapped from iPhone HDR to standard colour with Apple's `avconvert`. Then the demo with the creator's nine recorded voice clips, zooms, section chips and headline callouts. The Crickey section shows the creator's real Crickey chat in a phone frame. The output is `recordings/codeaudit-lab-pitch-final.mp4` (2:54, under the 3-minute limit).
+
+**Why:** Project 4 Part 1 asks for a pitch of 3 minutes or less that shows what's built. A scripted recording keeps every screen and sound exactly in step with the narration.
+
+**Limits:** the audio was checked by waveform and timing only, not by listening. The callouts are headlines written for the pitch, not transcripts of what was said. The overlays in the agent and closing sections were added in editing and are not part of the app.
+
 ## 2026-11-29 — Motion and texture pass
 
 **What (implemented):**

@@ -115,11 +115,6 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
 
   return (
     <section className="sheet fixlab" aria-labelledby="fixlab-title">
-      {allPass && ranSource === source && (
-        <div className="review-stamp" key={runId} aria-hidden="true">
-          Reviewed <span>✓</span>
-        </div>
-      )}
       <div className="printout-head">
         <span className="kicker kicker--plain">✱ Prove it · optional</span>
         <span className="kicker kicker--plain">runs in your browser</span>
@@ -188,6 +183,12 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
           )}
           {result?.ok && (
             <>
+              {/* The stamp lands beside the score, where the student is looking when the last check ticks in. */}
+              {allPass && ranSource === source && (
+                <div className="review-stamp" key={runId} aria-hidden="true">
+                  Reviewed <span>✓</span>
+                </div>
+              )}
               {ticking ? (
                 <p className="fixlab-score is-ticking">Checking {Math.min(shown + 1, total)} of {total}…</p>
               ) : (

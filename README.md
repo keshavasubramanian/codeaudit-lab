@@ -95,6 +95,12 @@ See "Not implemented / not done yet" below.
 - No live AI API integration — the "AI-assisted" framing is fictional scenario text only
 - No clickable-line → auto-fill-issue-card linking (lines can be flagged, but flagging is independent of the text findings, per the spec's priority on the text-entry workflow)
 
+## Demo and pitch videos
+
+- `recordings/codeaudit-lab-demo-with-audio.mp4`: a 2:34 scripted demo of the full flow, with the app's own sounds and no narration. It's re-created by `node recordings/demo-playwright-script.ts --local`, and `demo-storyboard.md` has the timed script.
+- `recordings/codeaudit-lab-pitch-final.mp4`: the 2:54 Project 4 Part 1 pitch, with the creator's voice over the demo, a selfie hook and the real Crickey chat. It's built by `recordings/pitch-edit/render-pitch.ts`, which needs the creator's own voice clips; those aren't in the repo.
+- Both were recorded from a local production build that includes the stamp-beside-score change, which is **not yet deployed**.
+
 ## Running the app locally
 
 ```bash

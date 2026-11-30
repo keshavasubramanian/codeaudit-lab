@@ -1,0 +1,226 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "EB Garamond"; src: url("../../public/fonts/EBGaramond-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../../public/fonts/Inter-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url("../../public/fonts/Inter-700.woff2") format("woff2"); font-weight: 700; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../../public/fonts/JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "JetBrains Mono"; src: url("../../public/fonts/JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; }
+  :root { --desk:#efe8da; --sheet:#fbf8f1; --ink:#1b1a17; --muted:#6b655a; --pen:#b83227; --fix:#2f6b4f; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--desk); font-family: Inter, system-ui, sans-serif; }
+  #demo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; will-change: transform; }
+
+  /* Hook */
+  #hook { position: absolute; inset: 0; background: var(--desk); }
+  #hook::before, #agent7::before { content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.09  0 0 0 0 0.07  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  #face-card { position: absolute; left: 150px; top: 70px; width: 529px; height: 940px; border-radius: 34px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(27,26,23,.22), 0 2px 8px rgba(27,26,23,.12); border: 6px solid var(--sheet); }
+  #face { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #face-tag { position: absolute; left: 22px; bottom: 22px; padding: 10px 16px; border-radius: 999px; background: rgba(27,26,23,.78); color: #fbf8f1;
+    font: 700 20px/1 Inter; letter-spacing: .02em; }
+  #face-tag i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e0483b; margin-right: 10px; vertical-align: 1px; }
+  #hook-copy { position: absolute; left: 790px; top: 210px; width: 1000px; color: var(--ink); }
+  .h-in { opacity: 0; transform: translateY(26px); }
+  #h-kick { font: 400 22px/1.2 "JetBrains Mono"; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 26px; }
+  #h-title { font: 400 150px/0.95 "EB Garamond", Georgia, serif; letter-spacing: -.02em; margin: 0 0 34px; position: relative; }
+  #h-title .audit { position: relative; display: inline-block; }
+  #h-under { position: absolute; left: -2%; bottom: -14px; width: 104%; height: 30px; overflow: visible; }
+  #h-under path { fill: none; stroke: var(--pen); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 100 120; }
+  #h-sub { font: 400 38px/1.35 Inter; color: var(--ink); margin: 0 0 40px; max-width: 900px; }
+  #h-sub b { color: var(--pen); font-weight: 700; }
+  #h-pills { display: flex; gap: 16px; flex-wrap: wrap; }
+  .pill { padding: 14px 22px; border-radius: 999px; background: var(--sheet); border: 1.5px solid rgba(27,26,23,.14); font: 700 26px/1 Inter; color: var(--ink);
+    box-shadow: 0 4px 14px rgba(27,26,23,.06); }
+
+  /* Ad layer over the demo */
+  #chip { position: absolute; left: 44px; bottom: 54px; display: flex; align-items: center; gap: 14px; padding: 14px 24px 14px 16px; border-radius: 999px;
+    background: rgba(251,248,241,.96); border: 1.5px solid rgba(27,26,23,.14); box-shadow: 0 10px 30px rgba(27,26,23,.18);
+    font: 700 26px/1 Inter; color: var(--ink); opacity: 0; }
+  #chip .n { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pen); color: #fff; font: 700 20px/1 "JetBrains Mono"; }
+  #callout { position: absolute; left: 50%; bottom: 142px; transform: translateX(-50%); max-width: 1300px; padding: 22px 36px; border-radius: 22px;
+    background: rgba(27,26,23,.92); color: #fbf8f1; font: 700 44px/1.2 Inter; letter-spacing: -.01em; text-align: center; white-space: nowrap;
+    box-shadow: 0 18px 50px rgba(0,0,0,.35); opacity: 0; }
+  #callout .em { color: #ffb4a8; }
+  #badge { position: absolute; right: 56px; top: 110px; padding: 16px 26px; border-radius: 18px; background: var(--pen); color: #fff; font: 700 34px/1 Inter;
+    box-shadow: 0 14px 36px rgba(184,50,39,.35); opacity: 0; transform-origin: 100% 0; }
+
+  /* Section 7: the Crickey story beside a phone playing the real chat */
+  #agent7 { position: absolute; inset: 0; background: var(--desk); opacity: 0; display: none; }
+  #a7-copy { position: absolute; left: 130px; top: 190px; width: 980px; }
+  #a7-kick { font: 400 22px/1.2 "JetBrains Mono"; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 22px; }
+  #a7-title { font: 400 62px/1.08 "EB Garamond", Georgia, serif; letter-spacing: -.015em; color: var(--ink); margin: 0 0 40px; }
+  .a7-pt { display: flex; gap: 20px; align-items: baseline; margin: 0 0 24px; font: 400 31px/1.38 Inter; color: var(--ink); opacity: 0; }
+  .a7-pt .k { flex: 0 0 auto; display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--sheet);
+    border: 1.5px solid rgba(27,26,23,.16); font: 700 20px/1 "JetBrains Mono"; color: var(--muted); transform: translateY(-4px); }
+  .a7-pt.call .k { background: var(--pen); border-color: var(--pen); color: #fff; }
+  .a7-pt.call b { color: var(--pen); }
+  #phone { position: absolute; left: 1250px; top: 64px; width: 448px; height: 952px; border-radius: 66px; background: #101010; padding: 15px;
+    box-shadow: 0 40px 90px rgba(27,26,23,.35), 0 0 0 2px #3a3a3a inset, 0 0 0 5px #c9c4ba; opacity: 0; }
+  #phone-screen { width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #000; position: relative; }
+  #phone-img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  #phone-island { position: absolute; left: 50%; top: 14px; width: 120px; height: 34px; margin-left: -60px; border-radius: 20px; background: #000; z-index: 2; }
+  #phone-cap { position: absolute; left: 1250px; width: 448px; top: 1028px; text-align: center; font: 700 21px/1 Inter; color: var(--muted); opacity: 0; }
+  #progress { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--pen); width: 0; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <img id="demo" alt="">
+  <div id="agent7">
+    <div id="a7-copy">
+      <p id="a7-kick">✱ How I got here · my thinking partner</p>
+      <h2 id="a7-title">Crickey challenged the idea before anything was built.</h2>
+      <p class="a7-pt"><span class="k">1</span><span>Crickey compared five solution ideas and recommended a <b>mock technical interview</b>.</span></p>
+      <p class="a7-pt"><span class="k">2</span><span>I pushed back: would an interview help students <i>learn</i>?</span></p>
+      <p class="a7-pt"><span class="k">3</span><span>Crickey: interviews mostly assess what you already know.</span></p>
+      <p class="a7-pt call"><span class="k">→</span><span><b>My call:</b> a guided audit — find the bugs, explain why, reflect. Crickey then helped shape the audience, the challenge and its three planted errors.</span></p>
+    </div>
+    <div id="phone"><div id="phone-screen"><img id="phone-img" alt=""></div></div>
+    <p id="phone-cap">📱 My real chat with Crickey</p>
+  </div>
+  <div id="chip"><span class="n">01</span><span class="t"></span></div>
+  <div id="callout"></div>
+  <div id="badge"></div>
+  <div id="hook">
+    <div id="face-card"><img id="face" alt=""><div id="face-tag"><i></i>The maker</div></div>
+    <div id="hook-copy">
+      <p id="h-kick" class="h-in">✱ A 30-minute code review lab</p>
+      <h1 id="h-title" class="h-in">Code<span class="audit">Audit<svg id="h-under" viewBox="0 0 400 36" preserveAspectRatio="none"><path pathLength="100" d="M 6 22 C 90 8, 210 30, 300 16 C 340 10, 370 18, 394 14"/></svg></span> Lab</h1>
+      <p id="h-sub" class="h-in">AI writes the code. <b>You learn to catch its mistakes.</b></p>
+      <div id="h-pills" class="h-in"><span class="pill">🖊️ Flag</span><span class="pill">🤔 Predict</span><span class="pill">🐍 Test</span><span class="pill">✅ Fix</span></div>
+    </div>
+  </div>
+  <div id="progress"></div>
+  <div id="flash"></div>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const backOut = (k) => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+  let T = null; // timeline, set by init()
+
+  window.init = (timeline) => { T = timeline; };
+
+  /** Linear-in-time keyframes with eased segments: [{t, s, cx, cy}] */
+  function zoomAt(t) {
+    const k = T.zoomKeys;
+    if (t <= k[0].t) return k[0];
+    for (let i = 0; i < k.length - 1; i++) {
+      if (t >= k[i].t && t <= k[i + 1].t) {
+        const p = ease((t - k[i].t) / Math.max(1e-6, k[i + 1].t - k[i].t));
+        return { s: k[i].s + (k[i + 1].s - k[i].s) * p, cx: k[i].cx + (k[i + 1].cx - k[i].cx) * p, cy: k[i].cy + (k[i + 1].cy - k[i].cy) * p };
+      }
+    }
+    return k[k.length - 1];
+  }
+
+  /** 0→1 entrance, hold, 1→0 exit for an item visible over [a, b]. */
+  function life(t, a, b, inDur = 0.35, outDur = 0.3) {
+    if (t < a || t > b) return { on: false };
+    return { on: true, kin: clamp((t - a) / inDur, 0, 1), kout: clamp((b - t) / outDur, 0, 1) };
+  }
+
+  window.render = async (t, demoSrc, hookSrc, phoneSrc) => {
+    const img = $("demo");
+    if (img.getAttribute("src") !== demoSrc) { img.src = demoSrc; await img.decode().catch(() => {}); }
+
+    // Zoom (clamped so the frame never shows an empty edge)
+    const z = zoomAt(t);
+    const s = z.s;
+    const tx = clamp(960 - z.cx * s, 1920 - 1920 * s, 0);
+    const ty = clamp(540 - z.cy * s, 1080 - 1080 * s, 0);
+    img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+
+    // Hook layer
+    const hook = $("hook");
+    const ho = t < T.hookFadeStart ? 1 : clamp(1 - (t - T.hookFadeStart) / (T.hookEnd - T.hookFadeStart), 0, 1);
+    hook.style.opacity = ho;
+    hook.style.display = ho <= 0 ? "none" : "block";
+    if (ho > 0) {
+      const face = $("face");
+      if (hookSrc && face.getAttribute("src") !== hookSrc) { face.src = hookSrc; await face.decode().catch(() => {}); }
+      const card = $("face-card");
+      const ck = ease(clamp(t / 0.5, 0, 1));
+      card.style.transform = `translateY(${(1 - ck) * 40}px) scale(${0.96 + 0.04 * ck})`;
+      card.style.opacity = ck;
+      [["h-kick", 0.35], ["h-title", 0.6], ["h-sub", 1.5], ["h-pills", 2.4]].forEach(([id, at]) => {
+        const k = ease(clamp((t - at) / 0.55, 0, 1));
+        const el = $(id); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 26}px)`;
+      });
+      $("h-under").querySelector("path").style.strokeDashoffset = 110 - 110 * ease(clamp((t - 1.1) / 0.5, 0, 1));
+      // Exit: the hook gently scales up as it fades into the demo
+      hook.style.transform = `scale(${1 + (1 - ho) * 0.06})`;
+    }
+
+
+    // Section 7 panel
+    const A = T.agent7, ap = $("agent7");
+    const ao = t < A.start || t > A.end ? 0 : Math.min(clamp((t - A.start) / 0.45, 0, 1), clamp((A.end - t) / 0.4, 0, 1));
+    ap.style.opacity = ao;
+    ap.style.display = ao <= 0 ? "none" : "block";
+    if (ao > 0) {
+      if (phoneSrc) { const pi = $("phone-img"); if (pi.getAttribute("src") !== phoneSrc) { pi.src = phoneSrc; await pi.decode().catch(() => {}); } }
+      const pk = backOut(clamp((t - A.start - 0.2) / 0.6, 0, 1));
+      const ph = $("phone");
+      ph.style.opacity = clamp((t - A.start - 0.2) / 0.35, 0, 1);
+      ph.style.transform = `translateY(${(1 - pk) * 80}px) rotate(${(1 - pk) * 4}deg)`;
+      $("phone-cap").style.opacity = clamp((t - A.start - 0.9) / 0.4, 0, 1);
+      ["a7-kick", "a7-title"].forEach((id, i) => {
+        const k = ease(clamp((t - A.start - 0.1 - i * 0.2) / 0.5, 0, 1));
+        $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 20}px)`;
+      });
+      document.querySelectorAll(".a7-pt").forEach((el, i) => {
+        const k = ease(clamp((t - A.points[i]) / 0.45, 0, 1));
+        el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 14}px)`;
+      });
+    }
+
+    // Section chip
+    const sec = T.sections.find((x) => t >= x.start && t < x.end) ?? null;
+    const chip = $("chip");
+    if (sec && t >= T.hookFadeStart) {
+      const k = ease(clamp((t - sec.start - 0.15) / 0.4, 0, 1));
+      const out = clamp((sec.end - t) / 0.25, 0, 1);
+      chip.querySelector(".n").textContent = String(sec.n).padStart(2, "0");
+      chip.querySelector(".t").textContent = sec.label;
+      chip.style.opacity = Math.min(k, out);
+      chip.style.transform = `translateX(${(1 - k) * -40}px)`;
+    } else chip.style.opacity = 0;
+
+    // Callouts
+    const co = $("callout");
+    const c = T.callouts.find((x) => t >= x.a && t <= x.b);
+    if (c) {
+      const l = life(t, c.a, c.b);
+      const kin = backOut(l.kin);
+      co.innerHTML = c.html;
+      co.style.opacity = Math.min(l.kin * 1.4, l.kout);
+      co.style.transform = `translateX(-50%) translateY(${(1 - kin) * 40}px) scale(${0.92 + 0.08 * kin})`;
+    } else co.style.opacity = 0;
+
+    // Corner badges
+    const bd = $("badge");
+    const b = T.badges.find((x) => t >= x.a && t <= x.b);
+    if (b) {
+      const l = life(t, b.a, b.b, 0.4, 0.3);
+      const kin = backOut(l.kin);
+      bd.textContent = b.text;
+      bd.style.opacity = Math.min(l.kin * 1.4, l.kout);
+      bd.style.transform = `scale(${0.7 + 0.3 * kin}) rotate(${(1 - kin) * -6}deg)`;
+    } else bd.style.opacity = 0;
+
+    // Soft white flash on the stamp moment
+    const f = T.flashes.find((x) => t >= x && t <= x + 0.35);
+    $("flash").style.opacity = f !== undefined ? 0.35 * (1 - (t - f) / 0.35) : 0;
+
+    $("progress").style.width = `${(t / T.total) * 100}%`;
+  };
+</script>
+</body>
+</html>

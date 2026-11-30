@@ -38,3 +38,12 @@ test-results/
 
 # Pyodide runtime copied from node_modules by scripts/copy-pyodide.mjs
 public/pyodide/
+
+# Demo recordings (large media; scripts and docs are kept)
+recordings/raw/
+recordings/*.mp4
+!recordings/codeaudit-lab-demo-with-audio.mp4
+!recordings/codeaudit-lab-pitch-final.mp4
+recordings/dry-run-beats.json
+recordings/pitch-edit/work/
+recordings/pitch-edit/input/

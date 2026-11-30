@@ -1,0 +1,85 @@
+{
+  "audioOffsetSec": 0.245,
+  "beats": [
+    {
+      "id": "intro",
+      "at": 0.03,
+      "note": "Opening animation plays with its own sound (typing, pen scratches, whoosh, chime)"
+    },
+    {
+      "id": "welcome",
+      "at": 4.98,
+      "note": "Welcome page appears"
+    },
+    {
+      "id": "welcome-scroll",
+      "at": 13.22,
+      "note": "Scroll to the scenario, the three challenges and the confidence question"
+    },
+    {
+      "id": "audit",
+      "at": 26.16,
+      "note": "Audit page: requirements, 30-minute timer, AI draft"
+    },
+    {
+      "id": "flag",
+      "at": 36.48,
+      "note": "Flag line 18 then line 31: red-pen circle + scratch sound each"
+    },
+    {
+      "id": "note",
+      "at": 44.2,
+      "note": "Type a margin note"
+    },
+    {
+      "id": "predict",
+      "at": 50.04,
+      "note": "Predict card: answers stay hidden until the guess is locked in"
+    },
+    {
+      "id": "reveal",
+      "at": 62.29,
+      "note": "Answer cards land one by one, numbers circled, margin notes write in"
+    },
+    {
+      "id": "recap",
+      "at": 74.75,
+      "note": "AI draft: 5 of 8 checks pass, prediction compared with the result"
+    },
+    {
+      "id": "fix",
+      "at": 86.58,
+      "note": "Paste the corrected code and run the tests again"
+    },
+    {
+      "id": "tests",
+      "at": 90.94,
+      "note": "Real Python tests run in the browser; the 8 checks tick in one by one"
+    },
+    {
+      "id": "stamp",
+      "at": 92.23,
+      "note": "8 of 8 checks pass; 'Reviewed ✓' stamp lands beside the score with a thud"
+    },
+    {
+      "id": "agent-crickey",
+      "at": 99.24,
+      "note": "Card: how Crickey shaped the idea, and where I made the call"
+    },
+    {
+      "id": "agent-claude",
+      "at": 122.93,
+      "note": "Card: real commit log + where I made the call with Claude Code"
+    },
+    {
+      "id": "next",
+      "at": 143.15,
+      "note": "Closing card: what's next + link"
+    },
+    {
+      "id": "end",
+      "at": 154.16,
+      "note": "End"
+    }
+  ]
+}
