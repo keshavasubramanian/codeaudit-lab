@@ -40,23 +40,16 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const [{ compact, s }, setFit] = useState(measure);
   const doneRef = useRef(false);
 
-  const [audioState, setAudioState] = useState<AudioContextState | "none">("none");
-
   function finish() {
     if (doneRef.current) return;
     doneRef.current = true;
     onDone();
   }
 
-  // Browsers keep audio suspended until the visitor interacts; the replay button counts, a cold page load does not.
+  // Try to start audio straight away; browsers allow it only after a prior click, tap or key press (e.g. the replay button).
   useLayoutEffect(() => {
     const c = sfx.getContext();
-    if (!c) return;
-    setAudioState(c.state);
-    const onChange = () => setAudioState(c.state);
-    c.addEventListener("statechange", onChange);
-    if (c.state === "suspended") c.resume().catch(() => {});
-    return () => c.removeEventListener("statechange", onChange);
+    if (c?.state === "suspended") c.resume().catch(() => {});
   }, []);
 
   function unlockAudio() {
@@ -65,8 +58,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
     c.resume().then(() => sfx.play((ac, out, t) => sfx.scratch(ac, out, t, 0.25))).catch(() => {});
   }
 
-  // Sound is always on. A fresh visit stays silent until the first click, tap or key press,
-  // because browsers block audio until then; any of those anywhere unlocks it.
+  // Sound is always on, with no button for it. A cold page load stays silent until the first click, tap or key press
+  // anywhere, because browsers block audio until then; that interaction unlocks it.
   useLayoutEffect(() => {
     const unlock = () => unlockAudio();
     window.addEventListener("pointerdown", unlock);
@@ -76,8 +69,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
       window.removeEventListener("keydown", unlock);
     };
   }, []);
-
-  const audioBlocked = audioState === "suspended";
 
   useLayoutEffect(() => {
     const onResize = () => setFit(measure());
@@ -147,11 +138,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
   return (
     <div ref={rootRef} className="intro">
       <div className="intro-controls">
-        {audioBlocked && (
-          <button type="button" className="intro-btn" onClick={unlockAudio}>
-            <span aria-hidden="true">♪</span> Tap for sound
-          </button>
-        )}
         <button type="button" className="intro-btn" onClick={finish}>
           Skip intro →
         </button>

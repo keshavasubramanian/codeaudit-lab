@@ -33,7 +33,7 @@ Each entry says what changed and **why**. Before Nov. 29, 2026 nobody outside th
 
 **What:** removed the "Begin (with sound) / Begin without sound" start card and the sound on/off switch. The intro opens immediately on every visit and always uses sound; "Replay intro" stays in the header.
 **Why:** the start card was an extra step before the product, and the creator wants the animation and sound to be part of every visit.
-**Limit:** browsers block audio until the first click, tap or key press, so a first visit starts silent and sound joins on that interaction ("Tap for sound" appears only while blocked).
+**Limit:** browsers block audio until the first click, tap or key press, so a first visit starts silent and sound joins on that interaction (the "Tap for sound" button was removed on Nov. 29 at the creator's request; there is no sound control now).
 
 ## 2026-11-25 — Production hardening round (not yet deployed)
 
