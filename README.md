@@ -72,9 +72,15 @@ See "Not implemented / not done yet" below.
 - Check names are listed in each challenge's data so the step works before Python loads; a pytest fails if they drift from `src/lab/harness.py`
 - Tests: 83 pytest, 26 Playwright (adds guess-and-compare, perfect guess, skip, other challenges, resume-while-editing, 375 px layout)
 
+**Implemented (Nov. 29, 2026 — from the first two testers' written feedback, see CHANGELOG):**
+- The prediction now comes **before** the walkthrough. Guided Review opens with only the prediction card; the answers, diff, facilitator answer key and Continue button appear once the student locks in or skips. Locking in runs the untouched draft automatically
+- The shared-bill draft was rewritten to look like real AI output. It has type hints and a polished docstring that agrees with the buggy tip line, so the bug has to be caught against the requirements. Its empty-list guard sits one line too late to help. Still three issues and 8 checks
+- Tests: 83 pytest and 26 Playwright, updated for the new order (answers hidden before the guess, revealed after) and the new bill line numbers
+
 **Not implemented / not done yet:**
-- No student has used the predict step; whether it improves learning is untested, and prediction accuracy has not been measured with anyone yet
-- No student has used any of this yet; no data on learning outcomes, timer usefulness, or confidence change
+- Real use so far is two testers' written feedback (self-reported, not measured). Neither has tried the Nov. 29 changes yet
+- Prediction accuracy and any effect on learning have not been measured; no data on timer usefulness or confidence change
+- Realism pass for the RSVP and grade-average drafts (type hints, bugs hidden the way real AI hides them): **planned**
 - Error reporting and an instructor dashboard: **planned only**, both need a decision on privacy and a backend or outside service
 - The facilitator's Socratic questions are still written around the RSVP challenge
 - The fix-and-test panel has not been tried by any student yet; no data on whether it improves learning

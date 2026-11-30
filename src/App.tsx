@@ -117,7 +117,7 @@ function App() {
               <span className="header-pill-text">Replay intro</span>
             </button>
           )}
-          <FacilitatorPanel answerKey={challenge.answerKey} answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit"} />
+          <FacilitatorPanel answerKey={challenge.answerKey} answerKeyUnlocked={session.step !== "welcome" && session.step !== "audit" && !(session.step === "review" && session.prediction === null && session.fixCode === null)} />
         </div>
       </header>
 

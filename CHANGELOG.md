@@ -1,6 +1,25 @@
 # Changelog
 
-Each entry says what changed and **why**. Nothing here reports results from real students; none have used the app yet.
+Each entry says what changed and **why**. Before Nov. 29, 2026 nobody outside the project had used the app. Since then two testers have sent written feedback (below); that is two people's self-reported impressions, not measured results.
+
+## 2026-11-29 — Changes from the first two testers' feedback
+
+**Feedback received (two testers from the creator's computer-science circle, written replies, not a study):**
+- *Tester A* (shared-bill challenge) reported catching all three bugs without hints and passing 8 of 8 with their fix. Their critique: the bugs looked planted, not like real AI output. The docstring contradicted the tip line, the empty-list crash had no guard at all, and the code had no type hints or polish.
+- *Tester B* (RSVP challenge) said running the tests was the best part, that seeing their slow version take about 359 ms against 2 ms for the reference made the performance bug click, and that they would recommend it to a classmate. Their critique: the prediction came after the walkthrough, when the answers were already on screen.
+
+**What changed (implemented):**
+1. *Prediction moved before the reveal (Tester B).* Guided Review now opens with only the prediction card. The three answer cards, the before/after diff, the "also flagged" note, the facilitator answer key and the Continue button stay hidden until the student locks in a guess or skips. Locking in reveals the walkthrough and runs the untouched AI draft automatically in the test panel, where the recap appears. Sessions that had already started editing are treated as revealed.
+2. *Shared-bill draft rewritten to look like real AI code (Tester A).*
+   - Type hints and a Google-style docstring.
+   - The docstring now *agrees* with the buggy tip line ("tip on the post-tax total"), so the bug can only be caught against requirement 1, not against the comment.
+   - The empty-list guard now exists but sits after `divmod(..., len(names))`, so it never runs.
+   - The float-cents bug is unchanged; hint 3 now points at testing requirement 3 by hand.
+   - Same three issues and same 8 checks; the flawed draft still fails exactly one check per issue.
+
+**Why:** the point of the activity is to practise reviewing AI code. Bugs that announce themselves teach spotting contradictions, not reviewing against a spec. A guess made after reading the answers isn't a prediction.
+
+**Not done (planned):** the same realism pass for the RSVP and grade-average drafts. Tester A's optional fourth bug (`round()` per share, so shares stop adding up) is also left out, because each challenge is built around exactly three issues. Neither tester has tried the changed version yet.
 
 ## 2026-11-27 — Predict before you test
 

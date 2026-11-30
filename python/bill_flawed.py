@@ -1,27 +1,32 @@
-def split_bill(subtotal, tax, tip_percent, names):
-    """
-    Split a shared restaurant bill between diners.
+def split_bill(
+    subtotal: float,
+    tax: float,
+    tip_percent: float,
+    names: list[str],
+) -> dict[str, float]:
+    """Split a restaurant bill evenly between diners, to the cent.
 
-    Returns {name: amount_owed} in dollars, in the same order as names.
-    The tip is a percentage of the subtotal; tax is added on top.
+    The tip is calculated on the post-tax total, so it reflects the full
+    amount on the receipt. Any leftover cents go to the first diners in
+    order, so the shares always add up to the total.
+
+    Args:
+        subtotal: Food and drinks before tax, in dollars.
+        tax: Sales tax, in dollars.
+        tip_percent: Tip as a percentage, e.g. 18 for 18%.
+        names: Diners, in the order they should be listed.
+
+    Returns:
+        Each diner's name mapped to the amount they owe, in dollars.
     """
-    # Work out the full bill, including tax and tip
     tip = (subtotal + tax) * tip_percent / 100
-    total = subtotal + tax + tip
+    total_cents = int((subtotal + tax + tip) * 100)
 
-    # Convert to whole cents so the shares can add up exactly
-    total_cents = int(total * 100)
+    base_cents, leftover_cents = divmod(total_cents, len(names))
+    if not names:
+        return {}
 
-    # Everyone pays the same base share
-    base_share = total_cents // len(names)
-    leftover = total_cents % len(names)
-
-    # The first few diners each cover one leftover cent
-    owed = {}
-    for position, name in enumerate(names):
-        cents = base_share
-        if position < leftover:
-            cents += 1
-        owed[name] = cents / 100
-
-    return owed
+    return {
+        name: (base_cents + (1 if i < leftover_cents else 0)) / 100
+        for i, name in enumerate(names)
+    }

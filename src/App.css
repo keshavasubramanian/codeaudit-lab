@@ -246,6 +246,9 @@ p code, li code { background: var(--tile); border: 1px solid var(--hairline); bo
 .fixlab-guess { display: flex; align-items: flex-start; gap: 0.65rem; padding: 0.45rem 0; font-size: 0.95rem; cursor: pointer; }
 .fixlab-guess input { flex: 0 0 auto; margin-top: 0.3rem; accent-color: var(--pen); width: 1rem; height: 1rem; }
 .fixlab-recap { border: 1px solid var(--hairline-strong); border-radius: 8px; background: var(--tile); padding: 0.9rem 1rem; margin: 0 0 1.25rem; }
+.predict-card { margin-bottom: 1.5rem; }
+.predict-locked { padding: 0.8rem 1.1rem; margin: 0 0 1.5rem; font-size: 0.95rem; }
+.predict-locked a { color: var(--pen); text-underline-offset: 2px; }
 .fixlab-recap-line { margin: 0.4rem 0 0.6rem; font: 600 1.15rem/1.35 var(--serif); }
 .fixlab-recap-list { list-style: none; margin: 0; padding: 0; font-size: 0.92rem; }
 .fixlab-recap-list li { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--hairline); }

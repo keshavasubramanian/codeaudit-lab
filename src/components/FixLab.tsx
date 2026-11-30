@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type ComponentType, type KeyboardEvent } from "react";
 import type { Challenge } from "../data/challenge";
 import { runChecks, type HarnessResult, type RunStatus } from "../lab/runner";
 import { comparePrediction, labelFor, recapSentence } from "../lib/prediction";
@@ -28,9 +28,6 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
   // CodeMirror is loaded on demand; the plain textarea shows while it loads or if loading fails.
   const [Editor, setEditor] = useState<EditorComponent | null>(null);
   const busy = phase.kind === "loading" || phase.kind === "running";
-  // Predict first: until the student guesses or skips (and hasn't started editing), the editor is hidden.
-  const needsPrediction = prediction === null && code === null;
-  const [guess, setGuess] = useState<string[]>([]);
   const comparison = comparePrediction(prediction);
 
   useEffect(() => {
@@ -39,6 +36,16 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
       .then((m) => { if (!cancelled) setEditor(() => m.default); })
       .catch(() => {});
     return () => { cancelled = true; };
+  }, []);
+
+  // A guess locked in on the predict card (above the walkthrough) is checked against the untouched draft here.
+  // The ref stops React's dev double-mount from running it twice; a reload before the run finishes runs it again.
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (autoRan.current || !prediction || prediction.skipped || prediction.actualFail !== null || code !== null) return;
+    autoRan.current = true;
+    void runTests(prediction);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function runTests(pred: Prediction | null) {
@@ -55,20 +62,6 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
     } catch (err) {
       setPhase({ kind: "error", message: err instanceof Error ? err.message : String(err) });
     }
-  }
-
-  function handleLockIn() {
-    const made: Prediction = { skipped: false, expectedFail: guess, actualFail: null };
-    onPrediction(made);
-    void runTests(made);
-  }
-
-  function handleSkip() {
-    onPrediction({ skipped: true, expectedFail: [], actualFail: null });
-  }
-
-  function toggleGuess(id: string) {
-    setGuess((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]));
   }
 
   function handleReset() {
@@ -109,65 +102,36 @@ export function FixLab({ challenge, code, onCodeChange, onResult, prediction, on
           sent anywhere. The first run downloads Python (about 10&nbsp;MB) from this same site, so it takes a few seconds.
         </p>
 
-        {needsPrediction ? (
-          <>
-            <fieldset className="fixlab-predict">
-              <legend>Before you run anything: which checks do you think the AI draft will fail?</legend>
-              <p className="muted">
-                Tick the ones you expect to fail, or none if you think it passes everything. There's no score; comparing
-                your guess with the result is the point.
-              </p>
-              {challenge.checks.map((c) => (
-                <label key={c.id} className="fixlab-guess">
-                  <input type="checkbox" checked={guess.includes(c.id)} onChange={() => toggleGuess(c.id)} />
-                  <span>{c.label}</span>
-                </label>
-              ))}
-            </fieldset>
-            <div className="actions fixlab-actions">
-              <button className="btn btn--ink" onClick={handleLockIn} disabled={busy}>
-                Lock in my guess and run the AI draft
-              </button>
-              <button className="btn btn--text" onClick={handleSkip} disabled={busy}>
-                Skip prediction
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="fixlab-editor-wrap" data-testid="fixlab-editor">
-              {Editor ? (
-                <Editor value={source} onChange={onCodeChange} label={editorLabel} />
-              ) : (
-                <textarea
-                  id="fixlab-editor"
-                  className="fixlab-editor"
-                  aria-label={editorLabel}
-                  value={source}
-                  onChange={(e) => onCodeChange(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  wrap="off"
-                />
-              )}
-            </div>
-            {Editor && (
-              <p className="muted fixlab-hint">Tab moves focus out of the editor. Use Ctrl/Cmd+] to indent and Ctrl/Cmd+[ to outdent.</p>
-            )}
-
-            <div className="actions fixlab-actions">
-              <button className="btn btn--ink" onClick={() => void runTests(prediction)} disabled={busy}>
-                {phase.kind === "loading" ? "Loading Python…" : phase.kind === "running" ? "Running…" : "Run tests"}
-              </button>
-              <button className="btn btn--text" onClick={handleReset} disabled={busy || code === null}>
-                Reset to the AI draft
-              </button>
-            </div>
-
-          </>
+        <div className="fixlab-editor-wrap" data-testid="fixlab-editor">
+          {Editor ? (
+            <Editor value={source} onChange={onCodeChange} label={editorLabel} />
+          ) : (
+            <textarea
+              id="fixlab-editor"
+              className="fixlab-editor"
+              aria-label={editorLabel}
+              value={source}
+              onChange={(e) => onCodeChange(e.target.value)}
+              onKeyDown={handleKeyDown}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              wrap="off"
+            />
+          )}
+        </div>
+        {Editor && (
+          <p className="muted fixlab-hint">Tab moves focus out of the editor. Use Ctrl/Cmd+] to indent and Ctrl/Cmd+[ to outdent.</p>
         )}
+
+        <div className="actions fixlab-actions">
+          <button className="btn btn--ink" onClick={() => void runTests(prediction)} disabled={busy}>
+            {phase.kind === "loading" ? "Loading Python…" : phase.kind === "running" ? "Running…" : "Run tests"}
+          </button>
+          <button className="btn btn--text" onClick={handleReset} disabled={busy || code === null}>
+            Reset to the AI draft
+          </button>
+        </div>
 
         <div className="fixlab-results" aria-live="polite">
           {comparison && (

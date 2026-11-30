@@ -53,6 +53,11 @@ test('answer key is hidden in facilitator notes until Guided Review', async ({ p
 
   await fillAudit(page)
   await submitAudit(page)
+  // Still hidden while the predict card is up, so the guess can't be looked up.
+  await page.getByRole('button', { name: 'Facilitator notes' }).click()
+  await expect(page.locator('.facilitator__panel details')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Hide facilitator notes' }).click()
+  await skipPrediction(page)
   await page.getByRole('button', { name: 'Facilitator notes' }).click()
   await expect(page.getByText(/Hidden until the current participant/)).toHaveCount(0)
   await expect(page.locator('.facilitator__panel details')).toHaveCount(3)
@@ -154,7 +159,7 @@ test.describe('challenge chooser', () => {
 })
 
 const NEW_CHALLENGES = [
-  { title: 'Splitting a shared bill', fn: 'split_bill', line: 9, fixed: BILL_FIXED_CODE, answerTitle: /Tip charged on the tax/ },
+  { title: 'Splitting a shared bill', fn: 'split_bill', line: 22, fixed: BILL_FIXED_CODE, answerTitle: /Tip charged on the tax/ },
   { title: 'Late-penalised grade average', fn: 'course_average', line: 14, fixed: GRADES_FIXED_CODE, answerTitle: /Dropping before penalising/ },
 ]
 
@@ -164,10 +169,10 @@ for (const c of NEW_CHALLENGES) {
     await startAudit(page, c.title)
     await fillAudit(page, 'Something looks off here.', c.line)
     await submitAudit(page)
+    await skipPrediction(page)
     await expect(page.getByRole('heading', { name: c.answerTitle })).toBeVisible()
     await expect(page.getByText(/You flagged line/).first()).toBeVisible()
 
-    await skipPrediction(page)
     const score = page.locator('.fixlab-score')
     const run = page.getByRole('button', { name: 'Run tests' })
     expect(await getEditorCode(page)).toContain(`def ${c.fn}`)
@@ -216,9 +221,12 @@ test.describe('predict before you test', () => {
     await fillAudit(page)
     await submitAudit(page)
 
-    // The predict step comes first: no editor and no Run button yet.
-    await expect(page.getByRole('group', { name: /which checks do you think the AI draft will fail/ })).toBeVisible()
+    // The predict step comes first, before the walkthrough: no answers, editor, Run or Continue button yet.
+    await expect(page.getByRole('group', { name: /Which checks do you think the AI draft will fail/ })).toBeVisible()
+    await expect(page.locator('.answer')).toHaveCount(0)
+    await expect(page.locator('.full-diff')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Run tests' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Continue to Reflection' })).toHaveCount(0)
     await expect(page.locator('[data-testid="fixlab-editor"]')).toHaveCount(0)
 
     // One right guess (negative), one wrong guess (zero passes); duplicate and scale are surprises.
@@ -226,6 +234,9 @@ test.describe('predict before you test', () => {
     await guessBox(page, 'Capacity 0 confirms nobody').check()
     await page.getByRole('button', { name: /Lock in my guess/ }).click()
 
+    // Locking in reveals the walkthrough and runs the untouched draft.
+    await expect(page.locator('.answer')).toHaveCount(3)
+    await expect(page.getByText('Your guess is locked in.')).toBeVisible()
     const recap = page.locator('.fixlab-recap')
     await expect(recap).toContainText('You predicted 1 of the 3 checks that fail.', { timeout: 60_000 })
     await expect(recap).toContainText('2 failures came as a surprise.')
@@ -237,7 +248,7 @@ test.describe('predict before you test', () => {
     // A refresh keeps the guess and the comparison, and does not ask again.
     await page.reload()
     await expect(page.locator('.fixlab-recap')).toContainText('You predicted 1 of the 3 checks that fail.')
-    await expect(page.getByRole('group', { name: /which checks do you think/ })).toHaveCount(0)
+    await expect(page.getByRole('group', { name: /Which checks do you think/ })).toHaveCount(0)
 
     // Fixing the code does not rewrite what the student predicted about the draft.
     await setEditorCode(page, FIXED_CODE)
@@ -280,7 +291,7 @@ test.describe('predict before you test', () => {
 
   test('the predict step works for the other challenges too', async ({ page }) => {
     await startAudit(page, 'Splitting a shared bill')
-    await fillAudit(page, 'Something looks off here.', 9)
+    await fillAudit(page, 'Something looks off here.', 22)
     await submitAudit(page)
     await expect(page.getByRole('checkbox')).toHaveCount(8)
     await expect(guessBox(page, 'A $19.99 bill is charged as exactly $19.99')).toBeVisible()
@@ -295,7 +306,8 @@ test.describe('predict before you test', () => {
     }, [STORAGE_KEY])
     await page.goto('/')
     await expect(page.locator('[data-testid="fixlab-editor"]')).toBeVisible()
-    await expect(page.getByRole('group', { name: /which checks do you think/ })).toHaveCount(0)
+    await expect(page.getByRole('group', { name: /Which checks do you think/ })).toHaveCount(0)
+    await expect(page.locator('.answer')).toHaveCount(3)
   })
 
   test.describe('at phone width', () => {

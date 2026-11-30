@@ -20,33 +20,38 @@ export const bill: Challenge = {
     { id: "no-mutation", label: "Doesn't change the caller's list of names" },
   ],
   codeLines: [
-    "def split_bill(subtotal, tax, tip_percent, names):",
-    "    \"\"\"",
-    "    Split a shared restaurant bill between diners.",
+    "def split_bill(",
+    "    subtotal: float,",
+    "    tax: float,",
+    "    tip_percent: float,",
+    "    names: list[str],",
+    ") -> dict[str, float]:",
+    "    \"\"\"Split a restaurant bill evenly between diners, to the cent.",
     "",
-    "    Returns {name: amount_owed} in dollars, in the same order as names.",
-    "    The tip is a percentage of the subtotal; tax is added on top.",
+    "    The tip is calculated on the post-tax total, so it reflects the full",
+    "    amount on the receipt. Any leftover cents go to the first diners in",
+    "    order, so the shares always add up to the total.",
+    "",
+    "    Args:",
+    "        subtotal: Food and drinks before tax, in dollars.",
+    "        tax: Sales tax, in dollars.",
+    "        tip_percent: Tip as a percentage, e.g. 18 for 18%.",
+    "        names: Diners, in the order they should be listed.",
+    "",
+    "    Returns:",
+    "        Each diner's name mapped to the amount they owe, in dollars.",
     "    \"\"\"",
-    "    # Work out the full bill, including tax and tip",
     "    tip = (subtotal + tax) * tip_percent / 100",
-    "    total = subtotal + tax + tip",
+    "    total_cents = int((subtotal + tax + tip) * 100)",
     "",
-    "    # Convert to whole cents so the shares can add up exactly",
-    "    total_cents = int(total * 100)",
+    "    base_cents, leftover_cents = divmod(total_cents, len(names))",
+    "    if not names:",
+    "        return {}",
     "",
-    "    # Everyone pays the same base share",
-    "    base_share = total_cents // len(names)",
-    "    leftover = total_cents % len(names)",
-    "",
-    "    # The first few diners each cover one leftover cent",
-    "    owed = {}",
-    "    for position, name in enumerate(names):",
-    "        cents = base_share",
-    "        if position < leftover:",
-    "            cents += 1",
-    "        owed[name] = cents / 100",
-    "",
-    "    return owed"
+    "    return {",
+    "        name: (base_cents + (1 if i < leftover_cents else 0)) / 100",
+    "        for i, name in enumerate(names)",
+    "    }"
   ],
   requirements: [
     "Total = subtotal + tax + tip, where the tip is tip_percent of the subtotal only (not of the tax).",
@@ -56,74 +61,77 @@ export const bill: Challenge = {
   ],
   hints: [
     {
-      question: "What happens when names is an empty list?"
+      question: "The draft does check for an empty names list. Does that check run before anything that needs at least one name?"
     },
     {
-      question: "Which amount is the tip calculated on, and does that match what the docstring says?"
+      question: "Ignore the docstring for a moment: which amount do the requirements say the tip is calculated on? Does the code agree?"
     },
     {
-      question: "What does int(19.99 * 100) evaluate to in Python?"
+      question: "Test requirement 3 by hand: a $19.99 bill, no tax, no tip, one diner. What does int(19.99 * 100) evaluate to in Python?"
     }
   ],
   answerKey: [
     {
       id: "issue1",
-      title: "Issue 1 — No diners",
-      affectedCode: "base_share = total_cents // len(names)\nleftover = total_cents % len(names)",
-      explanation: "With an empty names list, len(names) is 0, so the floor-division and modulo lines raise ZeroDivisionError instead of returning an empty result.",
-      fix: "Return an empty dict early when there are no names.",
-      lines: [16, 17],
-      fixCode: "if not names:\n    return {}\n\nbase_share = total_cents // len(names)\nleftover = total_cents % len(names)"
+      title: "Issue 1 — The empty-list guard comes too late",
+      affectedCode: "base_cents, leftover_cents = divmod(total_cents, len(names))\nif not names:\n    return {}",
+      explanation: "The guard looks like it handles no diners, but it runs after divmod(total_cents, len(names)). With an empty list, len(names) is 0, so divmod raises ZeroDivisionError before the guard is ever reached.",
+      fix: "Move the empty-list check to the top of the function, before any division.",
+      lines: [25, 26, 27],
+      fixCode: "if not names:\n    return {}\n\nbase_cents, leftover_cents = divmod(total_cents, len(names))"
     },
     {
       id: "issue2",
       title: "Issue 2 — Tip charged on the tax",
       affectedCode: "tip = (subtotal + tax) * tip_percent / 100",
-      explanation: "The docstring says the tip is a percentage of the subtotal, but the code multiplies subtotal + tax. With a $100.00 subtotal, $10.00 tax and a 20% tip, the table is charged $132.00 instead of $130.00.",
-      fix: "Calculate the tip from the subtotal only.",
-      lines: [9],
+      explanation: "The code and its docstring agree with each other (tip on the post-tax total), and both disagree with requirement 1: the tip is a percentage of the subtotal only. A confident, consistent comment is not evidence the code is right; check it against the spec. With a $100.00 subtotal, $10.00 tax and a 20% tip, the table is charged $132.00 instead of $130.00.",
+      fix: "Calculate the tip from the subtotal only, and correct the docstring.",
+      lines: [22],
       fixCode: "tip = subtotal * tip_percent / 100"
     },
     {
       id: "issue3",
       title: "Issue 3 — Truncating floats loses a cent",
-      affectedCode: "total_cents = int(total * 100)",
-      explanation: "Floats cannot store most decimals exactly: 19.99 * 100 is 1998.9999999999998, and int() truncates toward zero, so a $19.99 bill becomes 1998 cents.",
+      affectedCode: "total_cents = int((subtotal + tax + tip) * 100)",
+      explanation: "Floats cannot store most decimals exactly: 19.99 * 100 is 1998.9999999999998, and int() truncates toward zero, so a $19.99 bill becomes 1998 cents and the diner is charged $19.98.",
       fix: "Round to the nearest cent with round() instead of truncating with int().",
-      lines: [13],
-      fixCode: "total_cents = round(total * 100)"
+      lines: [23],
+      fixCode: "total_cents = round((subtotal + tax + tip) * 100)"
     }
   ],
-  correctedCode: `def split_bill(subtotal, tax, tip_percent, names):
-    """
-    Split a shared restaurant bill between diners.
+  correctedCode: `def split_bill(
+    subtotal: float,
+    tax: float,
+    tip_percent: float,
+    names: list[str],
+) -> dict[str, float]:
+    """Split a restaurant bill evenly between diners, to the cent.
 
-    Returns {name: amount_owed} in dollars, in the same order as names.
-    The tip is a percentage of the subtotal; tax is added on top.
+    The tip is calculated on the subtotal only (the requirements say so,
+    whatever the receipt shows). Any leftover cents go to the first diners
+    in order, so the shares always add up to the total.
+
+    Args:
+        subtotal: Food and drinks before tax, in dollars.
+        tax: Sales tax, in dollars.
+        tip_percent: Tip as a percentage, e.g. 18 for 18%.
+        names: Diners, in the order they should be listed.
+
+    Returns:
+        Each diner's name mapped to the amount they owe, in dollars.
     """
-    # Nobody to split between: nothing is owed
+    # Guard first: divmod by len([]) would raise ZeroDivisionError.
     if not names:
         return {}
 
-    # Work out the full bill, including tax and tip (tip is on the subtotal only)
     tip = subtotal * tip_percent / 100
-    total = subtotal + tax + tip
-
-    # Convert to whole cents so the shares can add up exactly.
     # round(), not int(): 19.99 * 100 is 1998.9999999999998 in floating point.
-    total_cents = round(total * 100)
+    total_cents = round((subtotal + tax + tip) * 100)
 
-    # Everyone pays the same base share
-    base_share = total_cents // len(names)
-    leftover = total_cents % len(names)
+    base_cents, leftover_cents = divmod(total_cents, len(names))
 
-    # The first few diners each cover one leftover cent
-    owed = {}
-    for position, name in enumerate(names):
-        cents = base_share
-        if position < leftover:
-            cents += 1
-        owed[name] = cents / 100
-
-    return owed`,
+    return {
+        name: (base_cents + (1 if i < leftover_cents else 0)) / 100
+        for i, name in enumerate(names)
+    }`,
 };

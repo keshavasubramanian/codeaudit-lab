@@ -66,6 +66,9 @@ export async function skipPrediction(page: Page): Promise<void> {
 }
 
 export async function toReflection(page: Page): Promise<void> {
+  // The walkthrough (and the Continue button) appear once the predict card is answered or skipped.
+  const skip = page.getByRole('button', { name: 'Skip prediction' })
+  if (await skip.isVisible()) await skip.click()
   await page.getByRole('button', { name: 'Continue to Reflection' }).click()
   await expect(page.getByRole('heading', { name: /Before you put the pen down/ })).toBeVisible()
 }

@@ -4,6 +4,7 @@ import { diffLines } from "../lib/diff";
 import type { IssueEntry, Prediction, SessionState } from "../types";
 import { formatLines, matchFlaggedLines } from "../lib/flagMatch";
 import { FixLab } from "./FixLab";
+import { PredictCard } from "./PredictCard";
 
 interface GuidedReviewProps {
   challenge: Challenge;
@@ -44,18 +45,39 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
     [challenge],
   );
 
+  // The walkthrough stays hidden until the student predicts or skips, so the guess is their own.
+  // A session that had already started editing (saved before this step existed) counts as revealed.
+  const revealed = prediction !== null || fixCode !== null;
+
   return (
     <section className="review">
       <header className="page-head">
         <p className="kicker">✱ Step 3 of 4 · about 8 minutes</p>
         <h1>What the red pen found.</h1>
-        <p className="lead">
-          The draft has three intentional issues. Compare them with your notes — this is feedback
-          for building a review habit, not a measurement of your ability. Further down, you can
-          try your own fix and run real tests against it.
-        </p>
+        {revealed ? (
+          <p className="lead">
+            The draft has three intentional issues. Compare them with your notes — this is feedback
+            for building a review habit, not a measurement of your ability. Further down, you can
+            try your own fix and run real tests against it.
+          </p>
+        ) : (
+          <p className="lead">
+            The draft has three intentional issues. Before you see them, make one guess about how the
+            AI draft will do against the tests.
+          </p>
+        )}
       </header>
 
+      {!revealed && <PredictCard challenge={challenge} onPrediction={onPrediction} />}
+
+      {revealed && prediction && !prediction.skipped && (
+        <p className="sheet predict-locked">
+          Your guess is locked in. Read the walkthrough, then{" "}
+          <a href="#fixlab-title">see how the draft did against the tests</a> and how that compares with your guess.
+        </p>
+      )}
+
+      {revealed && (<>
       <div className="review-grid">
         <aside className="sheet your-notes">
           <p className="kicker">✱ Your notes</p>
@@ -120,14 +142,17 @@ export function GuidedReview({ challenge, suspiciousLines, issueEntries, fixCode
           <span className="legend legend--add">+</span> added in the corrected version
         </p>
       </section>
+      </>)}
 
       <div className="actions">
         <button className="btn btn--text" onClick={onBack}>
           ← Back to your findings
         </button>
-        <button className="btn btn--ink" onClick={onContinue}>
-          Continue to Reflection
-        </button>
+        {revealed && (
+          <button className="btn btn--ink" onClick={onContinue}>
+            Continue to Reflection
+          </button>
+        )}
       </div>
     </section>
   );
